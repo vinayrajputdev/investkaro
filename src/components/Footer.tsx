@@ -13,8 +13,8 @@ import { CONTACT, getDict } from "@/i18n";
 const photoCredits = [
   { by: "BSEINDIA", lic: "CC BY-SA 3.0", href: "https://commons.wikimedia.org/wiki/File:BSE_building_at_Dalal_Street.JPG" },
   { by: "Bernard Gagnon", lic: "CC BY-SA 3.0", href: "https://commons.wikimedia.org/wiki/File:Vegetable_market,_Ahmedabad.jpg" },
-  { by: "Arnav", lic: "CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Diwali_Celebration_01.jpg" },
-  { by: "Sumita Roy Dutta", lic: "CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Portrait_of_a_couple_in_a_village_at_Uttarakhand,India.jpg" },
+  { by: "Aubrey Odom", lic: "Unsplash", href: "https://unsplash.com/photos/mrSuM73pmsw" },
+  { by: "Nilanka Kariyawasam", lic: "Unsplash", href: "https://unsplash.com/photos/AKk37Avu6o8" },
 ];
 
 // Brief BR-02 / R-01 / R-02: navy band with ARN, the disclaimer in both

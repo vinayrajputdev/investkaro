@@ -1,16 +1,16 @@
 {
-  "note": "Openly licensed stand-ins until InvestKaro supplies its own photos. Attribution is shown in the site footer.",
-  "grandparents.webp": {
-    "title": "Portrait of a couple in a village at Uttarakhand, India",
-    "creator": "Sumita Roy Dutta",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_couple_in_a_village_at_Uttarakhand,India.jpg"
+  "note": "Stand-in photos until InvestKaro supplies its own. Attribution is shown in the site footer.",
+  "new-home.webp": {
+    "title": "House with a garden",
+    "creator": "Aubrey Odom",
+    "license": "Unsplash License",
+    "source": "https://unsplash.com/photos/mrSuM73pmsw"
   },
-  "family-diwali.webp": {
-    "title": "Diwali Celebration 01",
-    "creator": "Arnav",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Diwali_Celebration_01.jpg"
+  "young-family.webp": {
+    "title": "Couple holding their baby son",
+    "creator": "Nilanka Kariyawasam",
+    "license": "Unsplash License",
+    "source": "https://unsplash.com/photos/AKk37Avu6o8"
   },
   "learn-bse.webp": {
     "title": "BSE building at Dalal Street",

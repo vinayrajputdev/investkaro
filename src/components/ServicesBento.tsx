@@ -14,9 +14,9 @@ type V = Dict["services"]["v"];
 /*
   Brief A-04. Bento, 3 columns:
     [ SIP graphic (2 wide)               ][ Review         ]
-    [ Goal: plan | Diwali family photo (full width)      ]
-    [ Policy  ][ Monthly income: plan | grandparents     ]
-  Photos: a family at Diwali and Uttarakhand grandparents, openly licensed (public/photos/CREDITS.json).
+    [ Goal: plan | new home photo      (full width)      ]
+    [ Policy  ][ Monthly income: plan | young family     ]
+  Photos: a family home and a young family, from Unsplash (public/photos/CREDITS.json).
 */
 export default function ServicesBento({ lang, t, units }: { lang: Locale; t: Dict["services"]; units: Dict["units"] }) {
   const [sip, goal, swp, review, policy] = t.items;
@@ -57,7 +57,7 @@ export default function ServicesBento({ lang, t, units }: { lang: Locale; t: Dic
 
             {/* Goal: full row, plan left, photo right (2:1, matches the photo) */}
             <Cell className="md:col-span-3" delay={0.04}>
-              <SplitPhoto src="/photos/family-diwali.webp" alt={v.familyAlt} position="center 40%" panel="bg-navy" reverse cols="md:grid-cols-[1fr_1.55fr]">
+              <SplitPhoto src="/photos/new-home.webp" alt={v.homeAlt} position="center 55%" panel="bg-navy" reverse cols="md:grid-cols-[1fr_1.55fr]">
                 <GoalRing v={v} />
                 <div className="mt-6">
                   <Head Icon={Target} accent="#f4a81d" ink="#14213d" name={goal.name} line={goal.line} dark />
@@ -76,7 +76,7 @@ export default function ServicesBento({ lang, t, units }: { lang: Locale; t: Dic
 
             {/* Monthly income: retirement, photo panel close to the photo's 4:3 */}
             <Cell className="md:col-span-2" delay={0.08}>
-              <SplitPhoto src="/photos/grandparents.webp" alt={v.retiredAlt} position="center 30%" panel="bg-[#0c4a35]" reverse cols="md:grid-cols-[1fr_1fr]">
+              <SplitPhoto src="/photos/young-family.webp" alt={v.familyAlt} position="50% 35%" panel="bg-[#0c4a35]" reverse cols="md:grid-cols-[1fr_1fr]">
                 <Head Icon={HandCoins} accent="#4bd34f" ink="#14213d" name={swp.name} line={swp.line} dark />
                 <Payouts v={v} />
                 <More href={href} cta={t.enquire} />
