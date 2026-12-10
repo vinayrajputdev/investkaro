@@ -1,0 +1,34 @@
+{
+  "note": "Openly licensed stand-ins until InvestKaro supplies its own photos. Attribution is shown in the site footer.",
+  "grandparents.webp": {
+    "title": "Portrait of a couple in a village at Uttarakhand, India",
+    "creator": "Sumita Roy Dutta",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_couple_in_a_village_at_Uttarakhand,India.jpg"
+  },
+  "family-diwali.webp": {
+    "title": "Diwali Celebration 01",
+    "creator": "Arnav",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Diwali_Celebration_01.jpg"
+  },
+  "learn-bse.webp": {
+    "title": "BSE building at Dalal Street",
+    "creator": "BSEINDIA",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:BSE_building_at_Dalal_Street.JPG"
+  },
+  "learn-market.webp": {
+    "title": "Vegetable market, Ahmedabad",
+    "creator": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable_market,_Ahmedabad.jpg"
+  },
+  "mixkit": {
+    "note": "Hero and closing videos from Mixkit free stock clips (Mixkit Stock Video Free License, no attribution required).",
+    "clips": {
+      "hero-grow.mp4 / hero-poster.webp": "https://mixkit.co/free-stock-video/green-plants-slowly-growing-above-the-ground-38373/",
+      "cta-family.mp4 / cta-poster.webp": "https://mixkit.co/free-stock-video/three-generations-walking-together-at-sunset-6472/"
+    }
+  }
+}
