@@ -22,8 +22,8 @@ export default async function PlannerPage({ params }: PageProps<"/[lang]/calcula
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   return (
-    <CalcShell lang={lang} which="planner">
-      <Planner lang={lang} />
+    <CalcShell lang={lang} which="planner" page="form">
+      <Planner lang={lang} page="form" />
     </CalcShell>
   );
 }

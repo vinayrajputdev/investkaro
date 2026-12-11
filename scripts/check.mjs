@@ -49,32 +49,55 @@ const setRange = (loc, v) =>
 await page.goto(base + "/en/calculators/mutual-fund-planner", { waitUntil: "networkidle" });
 await page.evaluate(() => sessionStorage.clear());
 await page.reload({ waitUntil: "networkidle" });
+ok("planner form page has no results", (await page.locator("#results").count()) === 0);
 const totalStat = () => page.locator("#results div.avoid-break", { hasText: "Total value" }).locator("div.font-display").first().innerText();
+await page.getByRole("link", { name: "See my results" }).click();
+await page.waitForURL("**/mutual-fund-planner/results**");
+await page.waitForTimeout(800);
 ok("planner default 5,000 x 15y", /25\.23 lakh/.test(await totalStat()), await totalStat());
-await setRange(page.locator('input[type=range][aria-label="Monthly investment"]'), 10000);
-await page.waitForTimeout(600);
-ok("planner 10,000 x 15y", /50\.4\d lakh/.test(await totalStat()), await totalStat());
+ok("results page has PDF + WhatsApp", (await page.getByRole("button", { name: "Download PDF report" }).count()) > 0 && (await page.getByRole("button", { name: "Share on WhatsApp" }).count()) > 0);
+ok("results URL carries inputs", new URL(page.url()).searchParams.has("d"));
 
-// 3c. Return above 15% shows the caution note.
+// 3c. Back to the form, change inputs.
+await page.getByRole("link", { name: "Change my inputs" }).click();
+await page.waitForURL("**/mutual-fund-planner");
+await page.waitForTimeout(600);
+await setRange(page.locator('input[type=range][aria-label="Monthly investment"]'), 10000);
 const rate = page.locator('input[type=range][aria-label="Expected annual return"]');
 await setRange(rate, 18);
 await page.waitForTimeout(400);
-ok("return above 15% shows warning", await page.locator('aside [role="note"]').first().isVisible());
+ok("return above 15% shows warning", await page.locator('main [role="note"]').first().isVisible());
 await setRange(rate, 12);
 await page.waitForTimeout(400);
+await page.getByRole("link", { name: "See my results" }).click();
+await page.waitForURL("**/results**");
+await page.waitForTimeout(800);
+ok("planner 10,000 x 15y", /50\.4\d lakh/.test(await totalStat()), await totalStat());
+
+// 3d. A shared link opens the same result in a fresh browser.
+const shared = page.url();
+const ctx2 = await browser.newContext();
+const p2 = await ctx2.newPage();
+await p2.goto(shared, { waitUntil: "networkidle" });
+await p2.waitForTimeout(800);
+const v2 = await p2.locator("#results div.avoid-break", { hasText: "Total value" }).locator("div.font-display").first().innerText();
+ok("shared link reproduces result", /50\.4\d lakh/.test(v2), v2);
+await ctx2.close();
 
 // 4. Switch to Hindi keeps the inputs and the page.
+await page.goto(base + "/en/calculators/mutual-fund-planner", { waitUntil: "networkidle" });
 await page.locator('a[hreflang="hi"]').click();
 await page.waitForURL("**/hi/calculators/mutual-fund-planner");
 await page.waitForTimeout(1500);
-const kept = await page.locator('aside input[type=range]').evaluateAll((els) => els.map((e) => e.value));
+const kept = await page.locator("main input[type=range]").evaluateAll((els) => els.map((e) => e.value));
 ok("language switch keeps planner input", kept.includes("10000"), kept.slice(0, 3).join(","));
 ok("html lang is hi", (await page.locator("html").getAttribute("lang")) === "hi");
 const cookies = await ctx.cookies();
 ok("language remembered in cookie", cookies.some((c) => c.name === "ik-lang" && c.value === "hi"));
 
-// 4b. Comparison page shows Option A and Option B results.
-await page.goto(base + "/en/calculators/mf-vs-traditional", { waitUntil: "networkidle" });
+// 4b. Comparison results show Option A and Option B.
+await page.goto(base + "/en/calculators/mf-vs-traditional/results", { waitUntil: "networkidle" });
+await page.waitForTimeout(800);
 const res = await page.locator("#results").innerText();
 ok("comparison shows Option A and B", res.includes("Option A") && res.includes("Option B"));
 ok("comparison has PDF button", await page.getByRole("button", { name: "Download PDF report" }).first().isVisible());
@@ -98,7 +121,7 @@ ok("footer has ARN-327920", body.includes("ARN-327920"));
 ok("footer has EN + HI disclaimer", body.includes("subject to market risks") && body.includes("बाज़ार जोखिमों"));
 
 // 7. No em dashes anywhere visible.
-for (const l of ["en", "hi", "en/calculators/mutual-fund-planner", "hi/calculators/mutual-fund-planner", "en/calculators/mf-vs-traditional", "hi/calculators/mf-vs-traditional"]) {
+for (const l of ["en", "hi", "en/calculators/mutual-fund-planner", "hi/calculators/mutual-fund-planner", "en/calculators/mf-vs-traditional", "hi/calculators/mf-vs-traditional", "en/calculators/mutual-fund-planner/results", "hi/calculators/mf-vs-traditional/results"]) {
   await page.goto(`${base}/${l}`, { waitUntil: "networkidle" });
   const text = await page.locator("body").innerText();
   ok(`no em/en dashes on /${l}`, !/[—–]/.test(text));

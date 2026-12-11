@@ -7,19 +7,36 @@ import { policyText } from "@/i18n/calc-policy";
 import { commonText } from "@/i18n/calc-common";
 import { inr, pct, shortR } from "@/lib/fmt";
 import * as L from "@/lib/policy";
-import { ActionBar, Check, Field, Legend, Panel, PrintFooter, ReportCover, Rich, Stat, StatGrid, Step, Tiles, Warn, usePersisted } from "./kit";
+import { ActionBar, EditInputs, FormCard, useShareableUrl, Check, Field, Legend, Panel, PrintFooter, ReportCover, Rich, Stat, StatGrid, Step, Tiles, Warn, usePersisted } from "./kit";
 import { C, HBars, IrrBars, MoneyLines } from "./charts";
 
-export default function PolicyCompare({ lang }: { lang: Locale }) {
+export default function PolicyCompare({ lang, page }: { lang: Locale; page: "form" | "results" }) {
   const t = policyText[lang];
   const c = commonText[lang];
-  const [S, set] = usePersisted<L.PolicyState>("ik-policy", L.POLICY_DEFAULTS);
+  const [S, set, ready] = usePersisted<L.PolicyState>("ik-policy", L.POLICY_DEFAULTS);
+  useShareableUrl(S, ready && page === "results");
   const sr = (v: number) => shortR(v, lang);
   const yr = t.yrs;
   const yw = (n: number) => `${n} ${yr}`;
 
   /* ---- attached Benefit Illustration (kept in memory only) ---- */
-  const [shot, setShot] = useState<{ data: string; name: string } | null>(null);
+  // Kept in this browser tab only (sessionStorage), never uploaded (brief E-06).
+  type Shot = { data: string; name: string } | null;
+  const [shot, setShotRaw] = useState<Shot>(null);
+  const setShot = (v: Shot) => {
+    setShotRaw(v);
+    try {
+      if (v) sessionStorage.setItem("ik-policy-img", JSON.stringify(v));
+      else sessionStorage.removeItem("ik-policy-img");
+    } catch {}
+  };
+  useEffect(() => {
+    try {
+      const r = sessionStorage.getItem("ik-policy-img");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (r) setShotRaw(JSON.parse(r));
+    } catch {}
+  }, []);
   const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const load = (f?: File | null) => {
@@ -36,6 +53,8 @@ export default function PolicyCompare({ lang }: { lang: Locale }) {
     };
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
+    // load only calls state setters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /* ---- maths ---- */
@@ -199,141 +218,147 @@ export default function PolicyCompare({ lang }: { lang: Locale }) {
 
   const perM = S.swpFreq === "monthly";
 
-  return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-10">
-      {/* ---------- inputs ---------- */}
-      <aside className="no-print lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 lg:[scrollbar-width:thin]">
-        <div className="grid gap-8 pb-2">
-          <Step n={1} title={t.s1} hint={t.s1h}>
-            <div className="grid gap-3">
-              <div className="rounded-[14px] border border-line bg-white p-4">
-                <label htmlFor="plan-name" className="block text-[14px] font-semibold text-navy">
-                  {t.planName}
-                  <span className="mt-0.5 block text-[12.5px] font-normal text-navy/55">{t.planSub}</span>
-                </label>
-                <input
-                  id="plan-name"
-                  type="text"
-                  value={S.plan}
-                  placeholder={t.planPh}
-                  onChange={(e) => set({ plan: e.target.value })}
-                  className="mt-2.5 h-11 w-full rounded-[12px] bg-wash px-3 text-[16px] font-semibold text-navy outline-none ring-1 ring-transparent focus:bg-white focus:ring-forest/40"
-                />
-              </div>
-              {field("docIrr", t.docIrr, t.docIrrSub, 0, 15, 0.1, "pct", [0, 4.5, 5.5, 6.5])}
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => fileRef.current?.click()}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), fileRef.current?.click())}
-                onDragEnter={(e) => (e.preventDefault(), setOver(true))}
-                onDragOver={(e) => (e.preventDefault(), setOver(true))}
-                onDragLeave={(e) => (e.preventDefault(), setOver(false))}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setOver(false);
-                  load(e.dataTransfer.files?.[0]);
-                }}
-                className={`flex cursor-pointer items-center gap-3 rounded-[14px] border-2 border-dashed p-4 transition-colors ${over ? "border-forest bg-moss" : "border-line bg-white hover:border-forest/50"}`}
-              >
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-moss text-forest">
-                  <ImageSquare size={22} weight="duotone" />
-                </span>
-                <span>
-                  <span className="block text-[14px] font-semibold text-navy">{t.dropT}</span>
-                  <span className="mt-0.5 block text-[12.5px] text-navy/55">{t.dropS}</span>
-                </span>
-                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => load(e.target.files?.[0])} />
-              </div>
-              {shot && (
-                <div className="rounded-[14px] border border-line bg-white p-3">
-                  <div className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-navy/60">
-                    <span className="min-w-0 flex-1 truncate">{t.shotCap}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShot(null);
-                        if (fileRef.current) fileRef.current.value = "";
-                      }}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-risk ring-1 ring-risk/30 hover:bg-risk hover:text-white"
-                    >
-                      <Trash size={14} weight="bold" />
-                      {t.remove}
-                    </button>
-                  </div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={shot.data} alt={t.shotCap} className="w-full rounded-[10px] border border-line" />
-                </div>
-              )}
-              <p className="text-[12.5px] text-navy/50">{t.privacyNote}</p>
-            </div>
-          </Step>
+  const base = `/${lang}/calculators/mf-vs-traditional`;
+  if (page === "form")
+    return (
+      <FormCard href={`${base}/results`} label={c.see} note={c.seeNote}>
 
-          <Step n={2} title={t.s2} hint={t.s2h}>
-            <Tiles items={L.FREQS.map((f) => ({ id: f.id, t: t.freqs[f.id][0], d: t.freqs[f.id][1] }))} value={S.freq} onPick={(id) => set({ freq: id })} min={120} />
-            <div className="mt-3 grid gap-3">
-              {field("prem", t.prem, t.premSub(inr(L.annualPremium(S))), 50, 2000000, 50, "money", qk)}
-              {field("ppt", t.ppt, "", 1, 40, 1, "yr", [5, 10, 12, 15, 20])}
-              {field("wait", t.wait, t.waitSub, 0, 40, 1, "yr", [0, 3, 5, 8, 10])}
-              <Check label={t.gst} sub={t.gstSub} checked={S.gst} onChange={(v) => set({ gst: v })} />
-            </div>
-          </Step>
-
-          <Step n={3} title={t.s3} hint={t.s3h}>
-            <Tiles items={L.PAYS.map((id) => ({ id, t: t.pays[id][0], d: t.pays[id][1] }))} value={S.pay} onPick={(id) => set({ pay: id })} min={120} />
-            <div className="mt-3 grid gap-3">
-              {S.pay !== "lump" && field("yr", t.yr, t.yrSub(first), 1000, 5000000, 1000, "money", [50000, 100000, 200000, 500000])}
-              {S.pay !== "lump" && field("yrN", t.yrN, "", 1, 50, 1, "yr", [5, 10, 20, 25, 30])}
-              {S.pay !== "yearly" && field("lump", t.lump, "", 0, 100000000, 10000, "money", [500000, 1000000, 2500000, 5000000, 10000000])}
-              {S.pay !== "yearly" && field("lumpYr", t.lumpYr, t.lumpYrSub(L.lumpYear(S)), 0, 80, 1, "yr", [0])}
-            </div>
-          </Step>
-
-          <Step n={4} title={t.s4} hint={t.s4h}>
-            <div className="grid gap-3">
-              {field("ret", t.ret, t.retSub, 6, 20, 0.5, "pct", [10, 12, 14])}
-              {field("retHi", t.retHi, t.retHiSub, 8, 24, 0.5, "pct", [14, 15, 16])}
-              {field("retWd", t.retWd, t.retWdSub, 5, 14, 0.5, "pct", [8, 9, 10])}
-              {field("infl", t.infl, t.inflSub, 3, 10, 0.5, "pct", [5, 6, 7])}
-              {field("term", t.term, t.termSub, 0, 200000, 1000, "money", [0, 10000, 15000, 25000])}
-              <Check label={t.ltcg} sub={t.ltcgSub} checked={S.ltcg} onChange={(v) => set({ ltcg: v })} />
-            </div>
-            {(S.ret > 15 || S.retHi > 18) && (
-              <Warn>
-                <Rich text={t.warn} />
-              </Warn>
-            )}
-          </Step>
-
-          <Step n={5} title={t.s5} hint={t.s5h}>
-            <Tiles
-              items={L.SWPS.map((id) => ({ id, t: t.swps[id][0], d: t.swps[id][1] }))}
-              value={S.swp}
-              min={120}
-              onPick={(id) =>
-                set(
-                  id === "custom" && !S.swpTouched
-                    ? { swp: id, swpWait: Math.round(S.wait), swpN: Math.max(1, payN || 20), swpTouched: true }
-                    : { swp: id },
-                )
-              }
+      <Step n={1} title={t.s1} hint={t.s1h}>
+        <div className="grid gap-3">
+          <div className="rounded-[14px] border border-line bg-white p-4">
+            <label htmlFor="plan-name" className="block text-[14px] font-semibold text-navy">
+              {t.planName}
+              <span className="mt-0.5 block text-[12.5px] font-normal text-navy/55">{t.planSub}</span>
+            </label>
+            <input
+              id="plan-name"
+              type="text"
+              value={S.plan}
+              placeholder={t.planPh}
+              onChange={(e) => set({ plan: e.target.value })}
+              className="mt-2.5 h-11 w-full rounded-[12px] bg-wash px-3 text-[16px] font-semibold text-navy outline-none ring-1 ring-transparent focus:bg-white focus:ring-forest/40"
             />
-            {swpDetail}
-          </Step>
+          </div>
+          {field("docIrr", t.docIrr, t.docIrrSub, 0, 15, 0.1, "pct", [0, 4.5, 5.5, 6.5])}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => fileRef.current?.click()}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), fileRef.current?.click())}
+            onDragEnter={(e) => (e.preventDefault(), setOver(true))}
+            onDragOver={(e) => (e.preventDefault(), setOver(true))}
+            onDragLeave={(e) => (e.preventDefault(), setOver(false))}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(false);
+              load(e.dataTransfer.files?.[0]);
+            }}
+            className={`flex cursor-pointer items-center gap-3 rounded-[14px] border-2 border-dashed p-4 transition-colors ${over ? "border-forest bg-moss" : "border-line bg-white hover:border-forest/50"}`}
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-moss text-forest">
+              <ImageSquare size={22} weight="duotone" />
+            </span>
+            <span>
+              <span className="block text-[14px] font-semibold text-navy">{t.dropT}</span>
+              <span className="mt-0.5 block text-[12.5px] text-navy/55">{t.dropS}</span>
+            </span>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => load(e.target.files?.[0])} />
+          </div>
+          {shot && (
+            <div className="rounded-[14px] border border-line bg-white p-3">
+              <div className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-navy/60">
+                <span className="min-w-0 flex-1 truncate">{t.shotCap}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShot(null);
+                    if (fileRef.current) fileRef.current.value = "";
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-risk ring-1 ring-risk/30 hover:bg-risk hover:text-white"
+                >
+                  <Trash size={14} weight="bold" />
+                  {t.remove}
+                </button>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={shot.data} alt={t.shotCap} className="w-full rounded-[10px] border border-line" />
+            </div>
+          )}
+          <p className="text-[12.5px] text-navy/50">{t.privacyNote}</p>
         </div>
-      </aside>
+      </Step>
 
+      <Step n={2} title={t.s2} hint={t.s2h}>
+        <Tiles items={L.FREQS.map((f) => ({ id: f.id, t: t.freqs[f.id][0], d: t.freqs[f.id][1] }))} value={S.freq} onPick={(id) => set({ freq: id })} min={120} />
+        <div className="mt-3 grid gap-3">
+          {field("prem", t.prem, t.premSub(inr(L.annualPremium(S))), 50, 2000000, 50, "money", qk)}
+          {field("ppt", t.ppt, "", 1, 40, 1, "yr", [5, 10, 12, 15, 20])}
+          {field("wait", t.wait, t.waitSub, 0, 40, 1, "yr", [0, 3, 5, 8, 10])}
+          <Check label={t.gst} sub={t.gstSub} checked={S.gst} onChange={(v) => set({ gst: v })} />
+        </div>
+      </Step>
+
+      <Step n={3} title={t.s3} hint={t.s3h}>
+        <Tiles items={L.PAYS.map((id) => ({ id, t: t.pays[id][0], d: t.pays[id][1] }))} value={S.pay} onPick={(id) => set({ pay: id })} min={120} />
+        <div className="mt-3 grid gap-3">
+          {S.pay !== "lump" && field("yr", t.yr, t.yrSub(first), 1000, 5000000, 1000, "money", [50000, 100000, 200000, 500000])}
+          {S.pay !== "lump" && field("yrN", t.yrN, "", 1, 50, 1, "yr", [5, 10, 20, 25, 30])}
+          {S.pay !== "yearly" && field("lump", t.lump, "", 0, 100000000, 10000, "money", [500000, 1000000, 2500000, 5000000, 10000000])}
+          {S.pay !== "yearly" && field("lumpYr", t.lumpYr, t.lumpYrSub(L.lumpYear(S)), 0, 80, 1, "yr", [0])}
+        </div>
+      </Step>
+
+      <Step n={4} title={t.s4} hint={t.s4h}>
+        <div className="grid gap-3">
+          {field("ret", t.ret, t.retSub, 6, 20, 0.5, "pct", [10, 12, 14])}
+          {field("retHi", t.retHi, t.retHiSub, 8, 24, 0.5, "pct", [14, 15, 16])}
+          {field("retWd", t.retWd, t.retWdSub, 5, 14, 0.5, "pct", [8, 9, 10])}
+          {field("infl", t.infl, t.inflSub, 3, 10, 0.5, "pct", [5, 6, 7])}
+          {field("term", t.term, t.termSub, 0, 200000, 1000, "money", [0, 10000, 15000, 25000])}
+          <Check label={t.ltcg} sub={t.ltcgSub} checked={S.ltcg} onChange={(v) => set({ ltcg: v })} />
+        </div>
+        {(S.ret > 15 || S.retHi > 18) && (
+          <Warn>
+            <Rich text={t.warn} />
+          </Warn>
+        )}
+      </Step>
+
+      <Step n={5} title={t.s5} hint={t.s5h}>
+        <Tiles
+          items={L.SWPS.map((id) => ({ id, t: t.swps[id][0], d: t.swps[id][1] }))}
+          value={S.swp}
+          min={120}
+          onPick={(id) =>
+            set(
+              id === "custom" && !S.swpTouched
+                ? { swp: id, swpWait: Math.round(S.wait), swpN: Math.max(1, payN || 20), swpTouched: true }
+                : { swp: id },
+            )
+          }
+        />
+        {swpDetail}
+      </Step>
+    
+      </FormCard>
+    );
+  if (!ready) return <div className="min-h-[70vh]" aria-busy="true" />;
+
+  return (
+    <div className="mx-auto max-w-[1100px]">
       {/* ---------- results ---------- */}
       <div id="results" className="grid min-w-0 content-start gap-4">
         <ReportCover lang={lang} title={t.cover.title} rows={cover} />
 
         <div className="no-print flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-[1.6rem] font-semibold tracking-[-0.02em] text-navy md:text-[2rem]">{c.results}</h2>
+          <EditInputs href={base} label={c.edit} />
           <div className="flex gap-2 text-[12.5px] font-semibold">
             <span className="rounded-full bg-navy/[0.07] px-3 py-1 text-navy">A · {t.pol}</span>
             <span className="rounded-full bg-moss px-3 py-1 text-forest">B · {t.mf}</span>
           </div>
         </div>
+
+        <ActionBar lang={lang} title={t.pageTitle} file={file} />
 
         {/* headline cards (brief E-02) */}
         <div className="grid gap-2.5 md:grid-cols-2">
@@ -363,7 +388,6 @@ export default function PolicyCompare({ lang }: { lang: Locale }) {
           </div>
         </div>
 
-        <ActionBar lang={lang} title={t.pageTitle} file={file} />
 
         {mf.short > 0 && (
           <Panel title={t.ranOut} tone="risk">

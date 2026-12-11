@@ -22,8 +22,8 @@ export default async function ComparePage({ params }: PageProps<"/[lang]/calcula
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   return (
-    <CalcShell lang={lang} which="compare">
-      <PolicyCompare lang={lang} />
+    <CalcShell lang={lang} which="compare" page="form">
+      <PolicyCompare lang={lang} page="form" />
     </CalcShell>
   );
 }

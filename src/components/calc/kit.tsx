@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, FilePdf, WhatsappLogo, Warning } from "@phosphor-icons/react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, FilePdf, PencilSimple, WhatsappLogo, Warning } from "@phosphor-icons/react";
 import { CONTACT, type Locale } from "@/i18n";
 import { commonText } from "@/i18n/calc-common";
 import { shortR } from "@/lib/fmt";
@@ -15,14 +16,18 @@ import { shortR } from "@/lib/fmt";
 /** Keeps calculator inputs across the EN / HI switch and reloads (brief L-02). */
 export function usePersisted<T extends object>(key: string, defaults: T) {
   const [state, setState] = useState<T>(defaults);
+  const [ready, setReady] = useState(false);
   const loaded = useRef(false);
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem(key);
+      // A shared results link carries the inputs in ?d=; otherwise use this tab's saved inputs.
+      const shared = new URLSearchParams(window.location.search).get("d");
+      const raw = shared ? decodeState(shared) : sessionStorage.getItem(key);
       // Read after hydration so server and client HTML match.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (raw) setState({ ...defaults, ...JSON.parse(raw) });
     } catch {}
+    setReady(true);
     loaded.current = true;
     // defaults is a module constant
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -34,7 +39,52 @@ export function usePersisted<T extends object>(key: string, defaults: T) {
     } catch {}
   }, [key, state]);
   const set = (patch: Partial<T>) => setState((s) => ({ ...s, ...patch }));
-  return [state, set] as const;
+  return [state, set, ready] as const;
+}
+
+const encodeState = (json: string) => btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function decodeState(d: string) {
+  const b = atob(d.replace(/-/g, "+").replace(/_/g, "/"));
+  return new TextDecoder().decode(Uint8Array.from(b, (ch) => ch.charCodeAt(0)));
+}
+
+/** Results page: keeps the inputs in the address so the WhatsApp link opens the same report. */
+export function useShareableUrl(state: object, ready: boolean) {
+  useEffect(() => {
+    if (!ready) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("d", encodeState(JSON.stringify(state)));
+    window.history.replaceState(window.history.state, "", url);
+  }, [state, ready]);
+}
+
+/** The centred form: one white card, steps split by thin rules, one big button at the end. */
+export function FormCard({ children, href, label, note }: { children: ReactNode; href: string; label: string; note: string }) {
+  return (
+    <div className="relative z-10 mx-auto -mt-20 max-w-[860px] rounded-[28px] border border-line bg-white p-6 shadow-[0_40px_90px_-50px_rgb(20_33_61/0.55)] sm:p-10 md:-mt-24 md:p-12">
+      <div className="grid gap-10 [&>section+section]:border-t [&>section+section]:border-line [&>section+section]:pt-10">{children}</div>
+      <div className="mt-10 border-t border-line pt-8 text-center">
+        <Link
+          href={href}
+          className="inline-flex h-16 w-full items-center justify-center gap-3 rounded-full bg-amber px-8 text-[18px] font-semibold text-navy shadow-[0_16px_34px_-14px_rgb(244_168_29/0.9)] transition-transform hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto sm:min-w-[340px]"
+        >
+          {label}
+          <ArrowRight size={22} weight="bold" />
+        </Link>
+        <p className="mt-3 text-[13.5px] text-navy/55">{note}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Top of the results page: back to the form. */
+export function EditInputs({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="no-print inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14.5px] font-semibold text-navy ring-1 ring-line transition-colors hover:ring-forest/40">
+      <PencilSimple size={18} weight="bold" />
+      {label}
+    </Link>
+  );
 }
 
 /** **bold** markers in copy. `hl` turns them into amber highlights (plain-words box). */
@@ -65,11 +115,11 @@ export function Step({ n, title, hint, children }: { n: number; title: string; h
   return (
     <section className="no-print">
       <div className="flex items-center gap-3">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-navy font-display text-sm font-semibold text-white tabular">{n}</span>
-        <h2 className="font-display text-[1.15rem] font-semibold tracking-[-0.01em] text-navy">{title}</h2>
+        <span className="bg-brand grid size-11 shrink-0 place-items-center rounded-full font-display text-[17px] font-semibold text-navy tabular">{n}</span>
+        <h2 className="font-display text-[1.4rem] font-semibold tracking-[-0.015em] text-navy md:text-[1.6rem]">{title}</h2>
       </div>
-      {hint && <p className="mt-1 pl-11 text-sm text-navy/60">{hint}</p>}
-      <div className="mt-4">{children}</div>
+      {hint && <p className="mt-1.5 pl-14 text-[15px] text-navy/60">{hint}</p>}
+      <div className="mt-6">{children}</div>
     </section>
   );
 }
@@ -78,7 +128,7 @@ export function Tiles<T extends string>({
   items,
   value,
   onPick,
-  min = 150,
+  min = 190,
 }: {
   items: { id: T; t: string; d: string }[];
   value: T;
@@ -86,7 +136,7 @@ export function Tiles<T extends string>({
   min?: number;
 }) {
   return (
-    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))` }}>
+    <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))` }}>
       {items.map((it) => {
         const on = it.id === value;
         return (
@@ -95,14 +145,14 @@ export function Tiles<T extends string>({
             type="button"
             aria-pressed={on}
             onClick={() => onPick(it.id)}
-            className={`rounded-[14px] border px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.98] ${
+            className={`rounded-[16px] border-2 px-4 py-4 text-left transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.98] ${
               on
                 ? "border-navy bg-navy text-white shadow-[0_14px_30px_-18px_rgb(20_33_61/0.8)]"
                 : "border-line bg-white text-navy hover:border-forest/40 hover:bg-moss/50"
             }`}
           >
-            <span className="block text-[14px] font-semibold leading-snug">{it.t}</span>
-            <span className={`mt-0.5 block text-[12.5px] leading-snug ${on ? "text-white/70" : "text-navy/55"}`}>{it.d}</span>
+            <span className="block text-[16px] font-semibold leading-snug">{it.t}</span>
+            <span className={`mt-1 block text-[13.5px] leading-snug ${on ? "text-white/70" : "text-navy/55"}`}>{it.d}</span>
           </button>
         );
       })}
@@ -148,13 +198,13 @@ export function Field({
   const fill = `${Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))}%`;
   const unit = kind === "pct" ? "%" : kind === "yr" ? yr : "";
   return (
-    <div className="rounded-[14px] border border-line bg-white p-4">
-      <label htmlFor={id} className="block text-[14px] font-semibold leading-snug text-navy">
+    <div className="rounded-[18px] border border-line bg-white p-5 transition-colors focus-within:border-forest/40">
+      <label htmlFor={id} className="block text-[16px] font-semibold leading-snug text-navy">
         {label}
-        {sub && <span className="mt-0.5 block text-[12.5px] font-normal text-navy/55">{sub}</span>}
+        {sub && <span className="mt-1 block text-[13.5px] font-normal text-navy/55">{sub}</span>}
       </label>
-      <div className="mt-2.5 flex items-center gap-2 rounded-[12px] bg-wash px-3 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-forest/40">
-        {kind === "money" && <span className="text-[15px] font-semibold text-navy/50">₹</span>}
+      <div className="mt-3 flex items-center gap-2 rounded-[14px] bg-wash px-4 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-forest/40">
+        {kind === "money" && <span className="text-[20px] font-semibold text-navy/50">₹</span>}
         <input
           id={id}
           type="number"
@@ -170,9 +220,9 @@ export function Field({
             const v = parseFloat(e.target.value);
             if (!Number.isNaN(v)) onChange(v);
           }}
-          className="h-11 w-full min-w-0 bg-transparent text-[17px] font-semibold text-navy tabular outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+          className="h-14 w-full min-w-0 bg-transparent text-[22px] font-semibold text-navy tabular outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         />
-        {unit && <span className="shrink-0 text-[14px] font-semibold text-navy/50">{unit}</span>}
+        {unit && <span className="shrink-0 text-[16px] font-semibold text-navy/50">{unit}</span>}
       </div>
       <input
         type="range"
@@ -182,7 +232,7 @@ export function Field({
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="leaf-range mt-1"
+        className="leaf-range mt-3"
         style={{ ["--fill" as string]: fill }}
       />
       {quick && quick.length > 0 && (

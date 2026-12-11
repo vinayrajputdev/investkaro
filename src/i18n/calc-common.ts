@@ -14,6 +14,10 @@ const en = {
   results: "Your results",
   shareMsg: (title: string, url: string) => `I worked out my plan on InvestKaro's ${title}: ${url}`,
   other: "Try the other calculator",
+  see: "See my results",
+  seeNote: "Free. Your numbers stay in this browser.",
+  edit: "Change my inputs",
+  resultsTitle: "Your results",
 };
 export type CommonText = typeof en;
 
@@ -31,6 +35,10 @@ const hi: CommonText = {
   results: "आपका नतीजा",
   shareMsg: (title, url) => `मैंने InvestKaro के ${title} पर अपना प्लान बनाया: ${url}`,
   other: "दूसरा कैलकुलेटर देखिए",
+  see: "मेरे नतीजे देखें",
+  seeNote: "मुफ़्त। आपकी जानकारी इसी ब्राउज़र में रहती है।",
+  edit: "जानकारी बदलें",
+  resultsTitle: "आपके नतीजे",
 };
 
 export const commonText = { en, hi };

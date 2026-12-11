@@ -6,13 +6,14 @@ import { plannerText } from "@/i18n/calc-planner";
 import { commonText } from "@/i18n/calc-common";
 import { inr, shortR } from "@/lib/fmt";
 import * as P from "@/lib/planner";
-import { ActionBar, Field, Legend, Panel, PrintFooter, ReportCover, Rich, Stat, StatGrid, Step, Tiles, Warn, usePersisted } from "./kit";
+import { ActionBar, EditInputs, FormCard, useShareableUrl, Field, Legend, Panel, PrintFooter, ReportCover, Rich, Stat, StatGrid, Step, Tiles, Warn, usePersisted } from "./kit";
 import { C, CompareBars, CorpusLine, DotGrid, Donut, GrowthBars } from "./charts";
 
-export default function Planner({ lang }: { lang: Locale }) {
+export default function Planner({ lang, page }: { lang: Locale; page: "form" | "results" }) {
   const t = plannerText[lang];
   const c = commonText[lang];
-  const [S, set] = usePersisted<P.PlanState>("ik-planner", P.PLAN_DEFAULTS);
+  const [S, set, ready] = usePersisted<P.PlanState>("ik-planner", P.PLAN_DEFAULTS);
+  useShareableUrl(S, ready && page === "results");
   const sr = (v: number) => shortR(v, lang);
 
   const sim = P.simulate(S);
@@ -168,37 +169,43 @@ export default function Planner({ lang }: { lang: Locale }) {
     lic = P.licCompare(S);
   const mfTax = Math.max(0, mf - sim.invested - 125000) * 0.125;
 
-  return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-10">
-      {/* ---------- inputs ---------- */}
-      <aside className="no-print lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 lg:[scrollbar-width:thin]">
-        <div className="grid gap-8 pb-2">
-          <Step n={1} title={t.s1} hint={t.s1h}>
-            <Tiles
-              items={P.MODES.map((id) => ({ id, t: t.modes[id][0], d: t.modes[id][1] }))}
-              value={m}
-              onPick={(id) => set({ mode: id, viewYear: 999 })}
-            />
-          </Step>
-          <Step n={2} title={t.s2} hint={t.s2h}>
-            <Tiles items={P.CATS.map((x) => ({ id: x.id, t: t.cats[x.id][0], d: t.cats[x.id][1] }))} value={S.cat} onPick={(id) => set({ cat: id, ret: P.CATS.find((x) => x.id === id)!.def })} />
-            {S.ret > 15 && <Warn>{t.warnHigh(S.ret)}</Warn>}
-            <p className="mt-3 rounded-[14px] bg-wash p-3.5 text-[13px] leading-relaxed text-navy/70">{t.warnCat(cat.hist, cat.def)}</p>
-          </Step>
-          <Step n={3} title={t.s3} hint={t.s3h}>
-            <div className="grid gap-3">{inputs}</div>
-          </Step>
-        </div>
-      </aside>
+  const base = `/${lang}/calculators/mutual-fund-planner`;
+  if (page === "form")
+    return (
+      <FormCard href={`${base}/results`} label={c.see} note={c.seeNote}>
 
+      <Step n={1} title={t.s1} hint={t.s1h}>
+        <Tiles
+          items={P.MODES.map((id) => ({ id, t: t.modes[id][0], d: t.modes[id][1] }))}
+          value={m}
+          onPick={(id) => set({ mode: id, viewYear: 999 })}
+        />
+      </Step>
+      <Step n={2} title={t.s2} hint={t.s2h}>
+        <Tiles items={P.CATS.map((x) => ({ id: x.id, t: t.cats[x.id][0], d: t.cats[x.id][1] }))} value={S.cat} onPick={(id) => set({ cat: id, ret: P.CATS.find((x) => x.id === id)!.def })} />
+        {S.ret > 15 && <Warn>{t.warnHigh(S.ret)}</Warn>}
+        <p className="mt-3 rounded-[14px] bg-wash p-3.5 text-[13px] leading-relaxed text-navy/70">{t.warnCat(cat.hist, cat.def)}</p>
+      </Step>
+      <Step n={3} title={t.s3} hint={t.s3h}>
+        <div className="grid gap-3">{inputs}</div>
+      </Step>
+    
+      </FormCard>
+    );
+  if (!ready) return <div className="min-h-[70vh]" aria-busy="true" />;
+
+  return (
+    <div className="mx-auto max-w-[1100px]">
       {/* ---------- results ---------- */}
       <div id="results" className="grid min-w-0 content-start gap-4">
         <ReportCover lang={lang} title={t.cover.title} rows={cover} />
 
         <div className="no-print flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-[1.6rem] font-semibold tracking-[-0.02em] text-navy md:text-[2rem]">{c.results}</h2>
+          <EditInputs href={base} label={c.edit} />
           <span className="rounded-full bg-moss px-3 py-1 text-[12.5px] font-semibold text-forest">{t.illustrative}</span>
         </div>
+
+        <ActionBar lang={lang} title={t.pageTitle} file={file} />
 
         {/* scrubber (brief D-05) */}
         <div className="avoid-break relative overflow-hidden rounded-[24px] bg-navy p-5 text-white md:p-7">
@@ -244,7 +251,6 @@ export default function Planner({ lang }: { lang: Locale }) {
           {tx.total > 0 && <Stat k={t.netC} v={sr(row.bal + row.wd - tx.total)} s={t.netCS} tone="gain" />}
         </StatGrid>
 
-        <ActionBar lang={lang} title={t.pageTitle} file={file} />
 
         {/* growth (brief D-07) */}
         <Panel title={t.growTitle} sub={t.growSub} icon={<ChartBar size={20} weight="duotone" />}>
