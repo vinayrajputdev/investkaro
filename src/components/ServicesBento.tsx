@@ -61,7 +61,7 @@ export default function ServicesBento({ lang, t, units }: { lang: Locale; t: Dic
                 <GoalRing v={v} />
                 <div className="mt-6">
                   <Head Icon={Target} accent="#f4a81d" ink="#14213d" name={goal.name} line={goal.line} dark />
-                  <More href={href} cta={t.enquire} />
+                  <More href={href} interest="goal" cta={t.enquire} />
                 </div>
               </SplitPhoto>
             </Cell>
@@ -79,7 +79,7 @@ export default function ServicesBento({ lang, t, units }: { lang: Locale; t: Dic
               <SplitPhoto src="/photos/young-family.webp" alt={v.familyAlt} position="50% 35%" panel="bg-[#0c4a35]" reverse cols="md:grid-cols-[1fr_1fr]">
                 <Head Icon={HandCoins} accent="#4bd34f" ink="#14213d" name={swp.name} line={swp.line} dark />
                 <Payouts v={v} />
-                <More href={href} cta={t.enquire} />
+                <More href={href} interest="swp" cta={t.enquire} />
               </SplitPhoto>
             </Cell>
           </div>
@@ -140,10 +140,12 @@ function Head({
   );
 }
 
-function More({ href, cta }: { href: string; cta: string }) {
+/** "Enquire": scrolls to the form and pre-selects this service there (brief C-01). */
+function More({ href, interest, cta }: { href: string; interest: string; cta: string }) {
   return (
     <a
       href={href}
+      data-interest={interest}
       className="relative z-10 mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/12 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white hover:text-navy"
     >
       {cta}

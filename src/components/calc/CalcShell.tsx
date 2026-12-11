@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  CaretRight,
+  Bank,
   ChartLineUp,
   Scales,
+  Target,
+  TrendUp,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Locale } from "@/i18n";
 import { getDict } from "@/i18n";
@@ -14,8 +16,11 @@ import Header from "@/components/Header";
 import CtaEnquiry from "@/components/CtaEnquiry";
 import Footer from "@/components/Footer";
 import Floaters from "@/components/Floaters";
+import { nextCalc, type CalcKey } from "./registry";
 
-type Which = "planner" | "compare";
+type Which = CalcKey;
+
+const ICONS = { planner: ChartLineUp, goal: Target, inflation: TrendUp, compare: Scales, fixed: Bank } as const;
 
 /** Page frame shared by both detailed calculators. */
 export default function CalcShell({
@@ -34,10 +39,9 @@ export default function CalcShell({
   const c = commonText[lang];
   const p = calcPagesText[lang];
   const t = p[which];
-  const otherKey: Which = which === "planner" ? "compare" : "planner";
+  const otherKey = nextCalc(which);
   const other = p[otherKey];
-  const Icon = which === "planner" ? ChartLineUp : Scales;
-  const OtherIcon = otherKey === "planner" ? ChartLineUp : Scales;
+  const OtherIcon = ICONS[otherKey];
 
   return (
     <>
@@ -61,49 +65,15 @@ export default function CalcShell({
         />
 
         <div
-          className={`mx-auto max-w-[1100px] px-5 pt-28 text-center md:px-10 md:pt-36 ${form ? "pb-32 md:pb-40" : "pb-12 md:pb-14"}`}
+          className={`mx-auto max-w-[1200px] px-5 pt-28 text-center md:px-10 md:pt-36 ${form ? "pb-32 md:pb-40" : "pb-12 md:pb-14"}`}
         >
-          <nav
-            aria-label="Breadcrumb"
-            className="flex flex-wrap items-center justify-center gap-1.5 text-sm text-white/60"
-          >
-            <Link href={`/${lang}`} className="hover:text-white">
-              {p.home}
-            </Link>
-            <CaretRight size={12} weight="bold" />
-            <Link href={`/${lang}#calculator`} className="hover:text-white">
-              {p.menuTitle}
-            </Link>
-            <CaretRight size={12} weight="bold" />
-            {form ? (
-              <span aria-current="page" className="text-white/90">
-                {t.name}
-              </span>
-            ) : (
-              <>
-                <Link
-                  href={`/${lang}/calculators/${t.slug}`}
-                  className="hover:text-white"
-                >
-                  {t.name}
-                </Link>
-                <CaretRight size={12} weight="bold" />
-                <span aria-current="page" className="text-white/90">
-                  {c.resultsTitle}
-                </span>
-              </>
-            )}
-          </nav>
-          <span className="bg-brand mx-auto mt-7 grid size-16 place-items-center rounded-[18px] text-navy shadow-[0_18px_40px_-18px_rgb(75_211_79/0.8)]">
-            <Icon size={34} weight="duotone" />
-          </span>
           <h1
             id="calc-title"
-            className="font-display mx-auto mt-5 max-w-[800px] text-balance text-[2.3rem] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[3.4rem]"
+            className="font-display text-balance text-[2.3rem] font-semibold leading-[1.1] tracking-[-0.03em] md:whitespace-nowrap md:text-[clamp(2.2rem,4.2vw,3.2rem)]"
           >
             {form ? t.title : c.resultsTitle}
           </h1>
-          <p className="mx-auto mt-3 max-w-[620px] text-[17px] text-white/70 md:text-[18.5px]">
+          <p className="mt-3 text-[17px] text-white/70 md:whitespace-nowrap md:text-[18.5px]">
             {form ? t.line : t.title}
           </p>
         </div>

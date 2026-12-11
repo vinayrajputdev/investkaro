@@ -4,17 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { CaretDown, ChartLineUp, FacebookLogo, InstagramLogo, LinkedinLogo, List, Phone, Scales, WhatsappLogo, X, YoutubeLogo } from "@phosphor-icons/react";
+import { Bank, CaretDown, ChartLineUp, FacebookLogo, InstagramLogo, LinkedinLogo, List, Phone, Scales, Target, TrendUp, WhatsappLogo, X, YoutubeLogo } from "@phosphor-icons/react";
 import type { Dict, Locale } from "@/i18n";
 import { CONTACT, LANG_COOKIE } from "@/i18n";
 import { calcPagesText } from "@/i18n/calc-pages";
 import { Magnetic } from "./motion";
+import { CALCS } from "./calc/registry";
+
+const CALC_ICONS = { planner: ChartLineUp, goal: Target, inflation: TrendUp, compare: Scales, fixed: Bank } as const;
 
 export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
   const path = usePathname() ?? `/${lang}`;
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const [calcOpen, setCalcOpen] = useState(false);
   useMotionValueEvent(scrollY, "change", (v) => setSolid(v > 24));
 
   useEffect(() => {
@@ -28,10 +32,12 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
   };
 
   const cp = calcPagesText[lang];
-  const calcs = [
-    { href: `/${lang}/calculators/${cp.planner.slug}`, label: cp.planner.name, line: cp.planner.line, Icon: ChartLineUp },
-    { href: `/${lang}/calculators/${cp.compare.slug}`, label: cp.compare.name, line: cp.compare.line, Icon: Scales },
-  ];
+  const calcs = CALCS.map((k) => ({
+    href: `/${lang}/calculators/${cp[k].slug}`,
+    label: cp[k].name,
+    line: cp[k].line,
+    Icon: CALC_ICONS[k],
+  }));
   const links = [
     { href: `/${lang}#services`, label: t.services },
     { href: `/${lang}#calculator`, label: t.calculators, menu: true },
@@ -113,7 +119,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-50 flex flex-col bg-brand p-6 text-navy lg:hidden"
+            className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-brand p-6 text-navy lg:hidden"
             initial={{ clipPath: "circle(0% at 92% 6%)" }}
             animate={{ clipPath: "circle(150% at 92% 6%)" }}
             exit={{ clipPath: "circle(0% at 92% 6%)" }}
@@ -121,7 +127,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
           >
             <div className="flex items-center justify-between">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-white.svg" alt="InvestKaro" className="h-14 w-auto drop-shadow-[0_2px_10px_rgb(14_24_46/0.35)]" />
+              <img src="/brand/logo-white.svg" alt="InvestKaro" className="h-12 w-auto drop-shadow-[0_2px_10px_rgb(14_24_46/0.35)]" />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -131,7 +137,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
                 <X size={24} weight="bold" />
               </button>
             </div>
-            <nav className="mt-12 flex flex-col gap-2" aria-label="Mobile">
+            <nav className="mt-8 flex flex-col" aria-label="Mobile">
               {[...links, { href: `/${lang}#talk`, label: t.talk }].map((l, i) =>
                 "menu" in l && l.menu ? (
                   <motion.div
@@ -140,22 +146,41 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.15 + i * 0.06, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    <span className="font-display text-4xl font-semibold tracking-tight">{l.label}</span>
-                    <div className="mt-3 grid gap-2">
-                      {calcs.map((c) => (
-                        <Link
-                          key={c.href}
-                          href={c.href}
-                          onClick={() => setOpen(false)}
-                          className="flex items-center gap-3 rounded-[16px] bg-white/85 p-3 text-navy"
+                    <button
+                      type="button"
+                      aria-expanded={calcOpen}
+                      aria-controls="mobile-calcs"
+                      onClick={() => setCalcOpen((v) => !v)}
+                      className="flex w-full items-center justify-between py-2 text-left font-display text-[26px] font-semibold tracking-tight"
+                    >
+                      {l.label}
+                      <CaretDown size={20} weight="bold" className={`transition-transform duration-300 ${calcOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {calcOpen && (
+                        <motion.div
+                          id="mobile-calcs"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                          className="overflow-hidden"
                         >
-                          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-navy text-leaf">
-                            <c.Icon size={22} weight="duotone" />
-                          </span>
-                          <span className="text-[17px] font-semibold leading-tight">{c.label}</span>
-                        </Link>
-                      ))}
-                    </div>
+                          <div className="flex flex-col pb-2 pl-4">
+                            {calcs.map((c) => (
+                              <Link
+                                key={c.href}
+                                href={c.href}
+                                onClick={() => setOpen(false)}
+                                className="py-1.5 text-[17px] font-medium text-navy/80"
+                              >
+                                {c.label}
+                              </Link>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </motion.div>
                 ) : (
                 <motion.a
@@ -165,7 +190,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
                   initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15 + i * 0.06, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-display text-4xl font-semibold tracking-tight"
+                  className="py-2 font-display text-[26px] font-semibold tracking-tight"
                 >
                   {l.label}
                 </motion.a>
@@ -178,38 +203,38 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-auto grid gap-3"
+              className="mt-auto grid gap-2.5 pt-6"
             >
               <a
                 href={CONTACT.phoneHref}
-                className="flex items-center gap-3 rounded-[18px] bg-white/90 p-3 font-semibold text-navy"
+                className="flex items-center gap-3 rounded-[16px] bg-white/90 p-2.5 font-semibold text-navy"
               >
-                <span className="grid size-10 place-items-center rounded-full bg-navy text-white">
-                  <Phone size={20} weight="fill" />
+                <span className="grid size-9 place-items-center rounded-full bg-navy text-white">
+                  <Phone size={18} weight="fill" />
                 </span>
-                <span className="tabular text-lg">{CONTACT.phone}</span>
+                <span className="tabular text-base">{CONTACT.phone}</span>
               </a>
               <a
                 href={`https://wa.me/${CONTACT.whatsapp}`}
                 target="_blank"
                 rel="noopener"
-                className="flex items-center gap-3 rounded-[18px] bg-white/90 p-3 font-semibold text-navy"
+                className="flex items-center gap-3 rounded-[16px] bg-white/90 p-2.5 font-semibold text-navy"
               >
-                <span className="grid size-10 place-items-center rounded-full bg-[#25D366] text-white">
-                  <WhatsappLogo size={22} weight="fill" />
+                <span className="grid size-9 place-items-center rounded-full bg-[#25D366] text-white">
+                  <WhatsappLogo size={20} weight="fill" />
                 </span>
-                <span className="text-lg">WhatsApp</span>
+                <span className="text-base">WhatsApp</span>
               </a>
               {/* CONFIRM WITH CLIENT: social profile URLs (same placeholders as the footer). */}
-              <div className="mt-3 flex gap-3">
+              <div className="mt-1.5 flex gap-2.5">
                 {[
                   { I: YoutubeLogo, l: "YouTube" },
                   { I: InstagramLogo, l: "Instagram" },
                   { I: FacebookLogo, l: "Facebook" },
                   { I: LinkedinLogo, l: "LinkedIn" },
                 ].map(({ I, l }) => (
-                  <a key={l} href="#" aria-label={l} className="grid size-12 place-items-center rounded-full bg-navy text-white">
-                    <I size={22} weight="fill" />
+                  <a key={l} href="#" aria-label={l} className="grid size-11 place-items-center rounded-full bg-navy text-white">
+                    <I size={20} weight="fill" />
                   </a>
                 ))}
               </div>

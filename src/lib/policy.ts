@@ -4,6 +4,9 @@
 // pays out on the policy's dates (or its own SWP). Brief E-09: results must
 // match that tool, including long monthly schedules.
 
+import { xirr } from "./xirr";
+import { MF } from "./assumptions";
+
 export type Freq = "daily" | "monthly" | "quarterly" | "half" | "yearly";
 export type Pay = "lump" | "yearly" | "both";
 export type SwpMode = "match" | "custom" | "none";
@@ -35,6 +38,8 @@ export type PolicyState = {
   swpAmt: number;
   swpAuto: boolean;
   swpTouched: boolean;
+  /** "Bad market" return for the optional three-path view (brief E-03). */
+  retBad: number;
 };
 
 export const POLICY_DEFAULTS: PolicyState = {
@@ -50,10 +55,10 @@ export const POLICY_DEFAULTS: PolicyState = {
   lump: 2500000,
   lumpYr: 0,
   docIrr: 0,
-  ret: 12,
+  ret: MF.ret.value,
   retHi: 14,
-  retWd: 9,
-  infl: 6,
+  retWd: MF.retWd.value,
+  infl: MF.infl.value,
   term: 0,
   ltcg: true,
   swp: "match",
@@ -63,7 +68,11 @@ export const POLICY_DEFAULTS: PolicyState = {
   swpAmt: 100000,
   swpAuto: true,
   swpTouched: false,
+  retBad: MF.ret.value - 4,
 };
+
+/** Above this assumed return the amber warning shows (brief D-03). */
+export const WARN_ABOVE = MF.warnAbove.value;
 
 export const FREQS: { id: Freq; n: number; per: number }[] = [
   { id: "daily", n: 365, per: 1 },
@@ -76,7 +85,9 @@ export const PAYS: Pay[] = ["lump", "yearly", "both"];
 export const SWPS: SwpMode[] = ["match", "custom", "none"];
 export const SWPFS: SwpFreq[] = ["monthly", "yearly"];
 
-export const LTCG_RATE = 0.125;
+/** Equity LTCG rate as a fraction, from assumptions.ts (brief D-13). This tool
+   does not apply the yearly exemption, as in the original. */
+export const LTCG_RATE = MF.ltcg.value / 100;
 
 type Flow = { m: number; a: number; kind?: string };
 
@@ -150,46 +161,6 @@ function realValue(S: PolicyState, arr: Flow[]) {
   const d = 1 + S.infl / 100;
   for (const f of arr) t += f.a / Math.pow(d, f.m / 12);
   return t;
-}
-
-/** Annualised IRR from monthly-dated flows. */
-function xirr(flows: Flow[]) {
-  if (flows.length < 2) return null;
-  const npv = (r: number) => {
-    let v = 0;
-    for (const f of flows) v += f.a / Math.pow(1 + r, f.m);
-    return Number.isFinite(v) ? v : NaN;
-  };
-  /* Scan a monthly-rate grid for a sign change, then bisect inside it.
-     A wide opening bracket overflows once there are 200+ dated flows. */
-  let lo: number | null = null,
-    hi2: number | null = null,
-    prev: number | null = null,
-    prevR: number | null = null;
-  for (let x = -0.08; x <= 0.100001; x += 0.0005) {
-    const v = npv(x);
-    if (!Number.isFinite(v)) {
-      prev = null;
-      continue;
-    }
-    if (prev !== null && prev * v <= 0) {
-      lo = prevR;
-      hi2 = x;
-      break;
-    }
-    prev = v;
-    prevR = x;
-  }
-  if (lo === null || hi2 === null) return null;
-  let a: number = lo,
-    b: number = hi2;
-  for (let k = 0; k < 160; k++) {
-    const mid = (a + b) / 2;
-    if (npv(a) * npv(mid) <= 0) b = mid;
-    else a = mid;
-  }
-  const mr = (a + b) / 2;
-  return (Math.pow(1 + mr, 12) - 1) * 100;
 }
 
 /* ================= policy side ================= */
@@ -393,4 +364,16 @@ export function annuityPay(S: PolicyState, C: number, n: number) {
   if (n <= 0 || C <= 0) return 0;
   if (r === 0) return C / n;
   return (C * r) / (1 - Math.pow(1 + r, -n));
+}
+
+/* ---- bad / normal / good market (brief E-03) ---- */
+export type Scenario = MfResult & { key: "bad" | "normal" | "good" };
+/**
+ * Three fund paths beside the policy: the "bad market" return, the main
+ * return and the higher return. All three draw the same amount as the main
+ * plan (`amt`), so only the market changes.
+ */
+export function scenarios(S: PolicyState, amt: number): Scenario[] {
+  const keys = ["bad", "normal", "good"] as const;
+  return [S.retBad, S.ret, S.retHi].map((r, k) => ({ ...mfCalc(S, r, S.swp, amt), key: keys[k] }));
 }

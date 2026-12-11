@@ -1,13 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ChartLineUp, CheckCircle, FilePdf, Gift, Scales, Translate } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, Bank, ChartLineUp, CheckCircle, FilePdf, Gift, Scales, Target, Translate, TrendUp } from "@phosphor-icons/react/dist/ssr";
 import type { Locale } from "@/i18n";
 import { calcPagesText } from "@/i18n/calc-pages";
 import { Reveal } from "./motion";
 import { SectionHead } from "./ui";
 
 /*
-  Home teaser for the two detailed calculators. No calculator runs here:
+  Home teaser for the calculators: the two detailed ones as large cards, the
+  rest as smaller cards below. No calculator runs here:
   each card links to its own page (client request, Dec 2026).
 */
 export default function CalcHub({ lang }: { lang: Locale }) {
@@ -15,6 +16,11 @@ export default function CalcHub({ lang }: { lang: Locale }) {
   const cards = [
     { key: "planner", t: p.planner, Icon: ChartLineUp, img: "/photos/hero-poster.webp", pos: "50% 60%", Preview: PlannerPreview },
     { key: "compare", t: p.compare, Icon: Scales, img: "/photos/cta-poster.webp", pos: "50% 45%", Preview: ComparePreview },
+  ] as const;
+  const more = [
+    { key: "goal", t: p.goal, Icon: Target },
+    { key: "inflation", t: p.inflation, Icon: TrendUp },
+    { key: "fixed", t: p.fixed, Icon: Bank },
   ] as const;
 
   return (
@@ -83,6 +89,28 @@ export default function CalcHub({ lang }: { lang: Locale }) {
                   </span>
                   </div>
                 </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+
+        {/* The other calculators: smaller cards, same look. */}
+        <div className="mt-6 grid gap-4 md:grid-cols-3 lg:mt-8 lg:gap-6">
+          {more.map(({ key, t, Icon }, i) => (
+            <Reveal key={key} delay={i * 0.06} className="h-full">
+              <Link
+                href={`/${lang}/calculators/${t.slug}`}
+                className="group flex h-full flex-col rounded-[22px] bg-white/[0.07] p-6 text-white ring-1 ring-white/15 transition-[background-color,transform] duration-500 ease-out hover:-translate-y-1 hover:bg-white/[0.11]"
+              >
+                <span className="bg-brand grid size-12 place-items-center rounded-[14px] text-navy">
+                  <Icon size={26} weight="duotone" />
+                </span>
+                <h3 className="font-display mt-5 text-[1.35rem] font-semibold leading-tight tracking-[-0.015em]">{t.name}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{t.line}</p>
+                <span className="mt-auto inline-flex items-center gap-2 pt-5 text-[15px] font-semibold text-leaf">
+                  {t.cta}
+                  <ArrowRight size={17} weight="bold" className="transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
               </Link>
             </Reveal>
           ))}

@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FilePdf, PencilSimple, WhatsappLogo, Warning } from "@phosphor-icons/react";
 import { CONTACT, type Locale } from "@/i18n";
 import { commonText } from "@/i18n/calc-common";
+import { calcPagesText } from "@/i18n/calc-pages";
+import type { CalcKey } from "./registry";
 import { shortR } from "@/lib/fmt";
+import { CALC_INTEREST, PREPARED_EVENT } from "@/lib/report";
+import { ReportDialog } from "./report/ReportDialog";
+import { NextSteps } from "./report/blocks";
+
+export { NextSteps, Qr, RiskNote } from "./report/blocks";
 
 /*
   Building blocks for the two detailed calculators, in the site's shape
@@ -17,7 +24,6 @@ import { shortR } from "@/lib/fmt";
 export function usePersisted<T extends object>(key: string, defaults: T) {
   const [state, setState] = useState<T>(defaults);
   const [ready, setReady] = useState(false);
-  const loaded = useRef(false);
   useEffect(() => {
     try {
       // A shared results link carries the inputs in ?d=; otherwise use this tab's saved inputs.
@@ -28,21 +34,23 @@ export function usePersisted<T extends object>(key: string, defaults: T) {
       if (raw) setState({ ...defaults, ...JSON.parse(raw) });
     } catch {}
     setReady(true);
-    loaded.current = true;
     // defaults is a module constant
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+  // Save only once the stored inputs have been applied, so defaults never
+  // overwrite them (React runs effects twice in development).
   useEffect(() => {
-    if (!loaded.current) return;
+    if (!ready) return;
     try {
       sessionStorage.setItem(key, JSON.stringify(state));
     } catch {}
-  }, [key, state]);
+  }, [key, state, ready]);
   const set = (patch: Partial<T>) => setState((s) => ({ ...s, ...patch }));
   return [state, set, ready] as const;
 }
 
-const encodeState = (json: string) => btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+/** Inputs JSON to the URL-safe base64 used in ?d= (brief D-12). */
+export const encodeState = (json: string) => btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 function decodeState(d: string) {
   const b = atob(d.replace(/-/g, "+").replace(/_/g, "/"));
   return new TextDecoder().decode(Uint8Array.from(b, (ch) => ch.charCodeAt(0)));
@@ -61,7 +69,7 @@ export function useShareableUrl(state: object, ready: boolean) {
 /** The centred form: one white card, steps split by thin rules, one big button at the end. */
 export function FormCard({ children, href, label, note }: { children: ReactNode; href: string; label: string; note: string }) {
   return (
-    <div className="relative z-10 mx-auto -mt-20 max-w-[860px] rounded-[28px] border border-line bg-white p-6 shadow-[0_40px_90px_-50px_rgb(20_33_61/0.55)] sm:p-10 md:-mt-24 md:p-12">
+    <div className="relative z-10 mx-auto -mt-20 max-w-[1040px] rounded-[28px] border border-line bg-white p-6 shadow-[0_40px_90px_-50px_rgb(20_33_61/0.55)] sm:p-10 md:-mt-24 md:p-12">
       <div className="grid gap-10 [&>section+section]:border-t [&>section+section]:border-line [&>section+section]:pt-10">{children}</div>
       <div className="mt-10 border-t border-line pt-8 text-center">
         <Link
@@ -194,7 +202,8 @@ export function Field({
   const [focused, setFocused] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (!focused) setText(String(value)); }, [value, focused]);
-  const id = `f-${label.replace(/\W+/g, "-").toLowerCase()}`;
+  // useId, not the label: Devanagari labels would all turn into the same dashes.
+  const id = useId();
   const fill = `${Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))}%`;
   const unit = kind === "pct" ? "%" : kind === "yr" ? yr : "";
   return (
@@ -371,19 +380,30 @@ export function Legend({ items }: { items: { c: string; l: string; dash?: boolea
   );
 }
 
-/** Report actions (brief D-11, E-10): PDF, WhatsApp share, talk to InvestKaro. */
-export function ActionBar({ lang, title, file }: { lang: Locale; title: string; file: string }) {
+/**
+ * Report actions (brief D-11, E-10): PDF, WhatsApp share, talk to InvestKaro.
+ * `calc` and `summary` (a one-line description of the inputs, in the active
+ * language) pre-fill the enquiry form at #talk: CtaEnquiry reads the
+ * data-interest and data-context attributes of the link that was clicked.
+ * `file` is the PDF name stem, e.g. "InvestKaro_Planner" (brief F-05).
+ */
+export function ActionBar({
+  lang,
+  title,
+  file,
+  calc,
+  summary,
+}: {
+  lang: Locale;
+  title: string;
+  file: string;
+  calc?: CalcKey;
+  summary?: string;
+}) {
   const c = commonText[lang];
-  const pdf = () => {
-    const prev = document.title;
-    document.querySelectorAll("details").forEach((d) => (d.open = true));
-    // Brief F-05: InvestKaro_<Calc>_<DDMMYYYY>. Date read at click time, not during prerender.
-    const d = new Date();
-    const p2 = (n: number) => String(n).padStart(2, "0");
-    document.title = `${file}_${p2(d.getDate())}${p2(d.getMonth() + 1)}${d.getFullYear()}`;
-    window.print();
-    setTimeout(() => (document.title = prev), 800);
-  };
+  const [open, setOpen] = useState(false);
+  const name = calc ? calcPagesText[lang][calc].name : title;
+  const context = summary ? `${name} — ${summary}` : name;
   const share = () => {
     const url = window.location.href;
     window.open(`https://wa.me/?text=${encodeURIComponent(c.shareMsg(title, url))}`, "_blank", "noopener");
@@ -393,7 +413,8 @@ export function ActionBar({ lang, title, file }: { lang: Locale; title: string; 
       <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
-          onClick={pdf}
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
           className="inline-flex h-12 items-center gap-2 rounded-full bg-amber px-5 text-[15px] font-semibold text-navy shadow-[0_10px_24px_-12px_rgb(244_168_29/0.9)] transition-transform active:scale-[0.97]"
         >
           <FilePdf size={20} weight="fill" />
@@ -409,6 +430,8 @@ export function ActionBar({ lang, title, file }: { lang: Locale; title: string; 
         </button>
         <a
           href="#talk"
+          data-interest={calc ? CALC_INTEREST[calc] : undefined}
+          data-context={context}
           className="inline-flex h-12 items-center gap-2 rounded-full bg-navy px-5 text-[15px] font-semibold text-white transition-transform active:scale-[0.97]"
         >
           {c.talk}
@@ -418,16 +441,25 @@ export function ActionBar({ lang, title, file }: { lang: Locale; title: string; 
       <p className="mt-3 text-[13px] leading-relaxed text-navy/55">
         <Rich text={c.pdfHint} />
       </p>
+      <ReportDialog lang={lang} open={open} onClose={() => setOpen(false)} file={file} calc={calc} context={context} />
     </div>
   );
 }
 
-/** PDF-only cover: gradient strip with the logo, title, date and the inputs (brief F-02, F-03). */
+/** PDF-only cover: gradient strip with the logo, title, date and time, language, "Prepared for" and the inputs (brief F-02, F-03, F-05). */
 export function ReportCover({ lang, title, rows }: { lang: Locale; title: string; rows: [string, string][] }) {
   const c = commonText[lang];
   const [date, setDate] = useState("");
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { const d = new Date(); setDate(`${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`); }, []);
+  const [prepared, setPrepared] = useState("");
+  useEffect(() => {
+    const d = new Date();
+    const p2 = (n: number) => String(n).padStart(2, "0");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDate(`${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} · ${c.time} ${p2(d.getHours())}:${p2(d.getMinutes())}`);
+    const onName = (e: Event) => setPrepared((e as CustomEvent<string>).detail);
+    window.addEventListener(PREPARED_EVENT, onName);
+    return () => window.removeEventListener(PREPARED_EVENT, onName);
+  }, [c.time]);
   return (
     <div className="print-only avoid-break mb-5 overflow-hidden rounded-[18px] border border-line">
       <div className="flex items-center justify-between gap-4 bg-brand px-6 py-4">
@@ -441,6 +473,10 @@ export function ReportCover({ lang, title, rows }: { lang: Locale; title: string
         </div>
       </div>
       <div className="px-6 py-4">
+        {/* data-prep*: filled in directly when the other language's report is copied in (report/printReport.ts). */}
+        <div data-prep hidden={!prepared} className="mb-2 text-[13px] text-navy">
+          {c.prepared}: <b data-prep-name className="font-semibold">{prepared}</b>
+        </div>
         <div className="text-[11.5px] text-navy/60">
           {c.by} · {c.amfi}
         </div>
@@ -456,15 +492,24 @@ export function ReportCover({ lang, title, rows }: { lang: Locale; title: string
   );
 }
 
-/** Navy band repeated at the foot of every PDF page (brief F-02, R-01, R-02). */
-export function PrintFooter({ lang }: { lang: Locale }) {
+/**
+ * Navy band repeated at the foot of every PDF page (brief F-02, R-01, R-02),
+ * plus the "Next steps" block with QR codes (F-03 item 8). Pass
+ * `steps={false}` if the calculator places <NextSteps> itself.
+ */
+export function PrintFooter({ lang, steps = true }: { lang: Locale; steps?: boolean }) {
   const c = commonText[lang];
   // Brief F-02: navy footer with the ARN on every printed page. Drawn as a
   // page margin box, since Chromium clips fixed elements placed in the margin.
   const esc = (x: string) => x.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   const l1 = esc(`${c.by} · ${c.amfi} · ${CONTACT.phone}`);
   const css = `@media print{@page{@bottom-left{content:"${l1}\\A ${esc(c.std)}"}}}`;
-  return <style dangerouslySetInnerHTML={{ __html: css }} />;
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      {steps && <NextSteps lang={lang} />}
+    </>
+  );
 }
 
 /** Measures the width a chart has, so its text stays a readable size on phones. */

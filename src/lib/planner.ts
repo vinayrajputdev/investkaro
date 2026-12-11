@@ -3,6 +3,9 @@
 // that tool, so the maths here is deliberately left in its original shape
 // (nominal monthly rate = annual / 12, investment at the start of the month).
 
+import { xirr } from "./xirr";
+import { MF } from "./assumptions";
+
 export type Mode = "sip" | "step" | "lump" | "both" | "sipswp" | "lumpswp";
 export type CatId = "large" | "flexi" | "mid" | "small";
 
@@ -22,6 +25,8 @@ export type PlanState = {
   infl: number;
   slab: number;
   viewYear: number;
+  /** Show the results in today's money instead of future rupees (brief D-04). View only. */
+  today: boolean;
 };
 
 export const PLAN_DEFAULTS: PlanState = {
@@ -34,20 +39,28 @@ export const PLAN_DEFAULTS: PlanState = {
   swp: 50000,
   swpYears: 20,
   swpStep: 0,
-  retWd: 9,
+  retWd: MF.retWd.value,
   swpDelay: 0,
-  ret: 12,
-  infl: 6,
+  ret: MF.ret.value,
+  infl: MF.infl.value,
   slab: 30,
   viewYear: 15,
+  today: false,
 };
+
+/** Above this assumed return the amber warning shows (brief D-03). */
+export const WARN_ABOVE = MF.warnAbove.value;
 
 export const MODES: Mode[] = ["sip", "step", "lump", "both", "sipswp", "lumpswp"];
 
 /* Historical figures are from a NIFTY TRI rolling-return study
    (Apr 2005 to Aug 2026). Defaults sit below the historical average on
-   purpose: planning on the past average tends to disappoint. */
-type Risk = Partial<Record<1 | 2 | 3 | 5 | 7 | 10, number | null>>;
+   purpose: planning on the past average tends to disappoint.
+   A holding period without a figure (undefined) is not shown. The 15-year
+   column appears once InvestKaro sends its figures (brief D-02); none are
+   invented here. */
+export const RISK_YEARS = [1, 2, 3, 5, 7, 10, 15] as const;
+type Risk = Partial<Record<(typeof RISK_YEARS)[number], number | null>>;
 export type Cat = { id: CatId; def: number; hist: number; est?: boolean; risk: Risk };
 export const CATS: Cat[] = [
   { id: "large", def: 12, hist: 12.5, risk: { 1: 25, 2: 14, 3: 6, 5: 4, 7: 0, 10: 0 } },
@@ -55,12 +68,11 @@ export const CATS: Cat[] = [
   { id: "mid", def: 13, hist: 17.5, risk: { 1: null, 2: 19, 3: 12, 5: 6, 7: 0, 10: 0 } },
   { id: "small", def: 13, hist: 15.2, risk: { 1: null, 2: 25, 3: 22, 5: 8, 7: 4, 10: 0 } },
 ];
-export const RISK_YEARS = [1, 2, 3, 5, 7, 10] as const;
-
 export const catOf = (S: PlanState) => CATS.find((c) => c.id === S.cat) ?? CATS[0];
 
-export const LTCG_RATE = 0.125;
-export const LTCG_FREE = 125000;
+/** Equity LTCG rate (fraction) and yearly exemption (₹), from assumptions.ts (brief D-09, D-13). */
+export const LTCG_RATE = MF.ltcg.value / 100;
+export const LTCG_FREE = MF.ltcgExempt.value;
 
 export const hasSwp = (S: PlanState) => S.mode === "sipswp" || S.mode === "lumpswp";
 export const hasSip = (S: PlanState) => S.mode === "sip" || S.mode === "step" || S.mode === "both" || S.mode === "sipswp";
@@ -79,6 +91,8 @@ type Flow = { m: number; a: number };
 
 export type Sim = {
   rows: Row[];
+  /** Money in (negative) and out (positive) by month, without the closing balance. */
+  cash: Flow[];
   invested: number;
   withdrawn: number;
   final: number;
@@ -153,10 +167,12 @@ export function simulate(S: PlanState): Sim {
       rows.push({ y: m / 12, bal, inv: invested, wd: withdrawn, basis, tax: taxPaid });
     }
   }
+  const cash = flows.slice();
   if (bal > 0) flows.push({ m: tot, a: bal });
 
   return {
     rows,
+    cash,
     invested,
     withdrawn,
     final: bal,
@@ -179,30 +195,39 @@ export function taxAt(row: Row) {
   return { paid: row.tax || 0, exit, total: (row.tax || 0) + exit };
 }
 
+/** The same start amount and years as a step-up SIP, without the step-up (brief 10.1). */
+export const flatTwin = (S: PlanState): PlanState => ({ ...S, mode: "sip", stepup: 0, swpDelay: 0 });
+
+/**
+ * The year rows in today's money (brief D-04, appendix A: real = nominal /
+ * (1 + inflation)^years). Each rupee paid in or taken out is deflated by the
+ * time at which it moves, the same way the policy comparison does it, so
+ * invested and withdrawn are what those rupees were worth today. Tax paid is
+ * deflated at the year it is paid, the exit tax at the row's year.
+ */
+export function realRows(S: PlanState, sim: Sim): Row[] {
+  const d = 1 + S.infl / 100;
+  const at = (m: number) => Math.pow(d, m / 12);
+  return sim.rows.map((r, k) => {
+    if (k === 0) return { ...r };
+    let inv = 0,
+      wd = 0,
+      tax = 0;
+    for (const f of sim.cash) {
+      if (f.m >= r.y * 12) continue;
+      if (f.a < 0) inv -= f.a / at(f.m);
+      else wd += f.a / at(f.m);
+    }
+    for (let j = 1; j <= k; j++) tax += (sim.rows[j].tax - sim.rows[j - 1].tax) / Math.pow(d, sim.rows[j].y);
+    const def = Math.pow(d, r.y);
+    return { y: r.y, bal: r.bal / def, inv, wd, basis: r.basis / def, tax };
+  });
+}
+
 /** Corpus on the day the first withdrawal is taken. */
 export function corpusAtStart(S: PlanState, sim: Sim) {
   const r = sim.rows[Math.min(Math.round(accYears(S)), sim.rows.length - 1)];
   return r ? r.bal : 0;
-}
-
-/** Monthly IRR by bisection, then annualised. */
-function xirr(flows: Flow[]) {
-  if (flows.length < 2) return null;
-  const npv = (r: number) => {
-    let v = 0;
-    for (const f of flows) v += f.a / Math.pow(1 + r, f.m);
-    return v;
-  };
-  let lo = -0.9,
-    hi = 1.0;
-  if (npv(lo) * npv(hi) > 0) return null;
-  for (let k = 0; k < 200; k++) {
-    const mid = (lo + hi) / 2;
-    if (npv(lo) * npv(mid) <= 0) hi = mid;
-    else lo = mid;
-  }
-  const mr = (lo + hi) / 2;
-  return (Math.pow(1 + mr, 12) - 1) * 100;
 }
 
 /** The same cash pattern grown at a flat annual rate. */

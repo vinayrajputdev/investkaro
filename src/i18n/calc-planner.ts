@@ -149,6 +149,27 @@ const en = {
     "**Flexi cap figures are estimates.** The study has no separate index for this category. Flexi cap funds are usually benchmarked to the NIFTY 500 TRI, which is roughly three-quarters large cap by weight, so the numbers here are placed a little above large cap and below mid cap. The NIFTY 500 TRI 10-year CAGR was about 14.85% (to January 2026).",
   disclaimer: (r: number) =>
     `**Important:** This is a calculator, not investment advice. The ${r}% return is an assumption, not a guarantee. Actual returns may be higher or lower, and the value can fall along the way. Past performance may or may not be sustained in future. Tax is estimated (equity funds: 12.5% on gains above ₹1.25 lakh after one year) and rules can change. Mutual fund investments are subject to market risks, read all scheme related documents carefully.`,
+  /* ---- added for brief D-02, D-04, D-13 and 10.1 ---- */
+  showIn: "Show amounts in",
+  inFuture: "Future rupees",
+  inToday: "Today's money",
+  todayNote: (i: number) =>
+    `In today's money at ${i}% inflation a year: each rupee is divided by (1 + ${i}%) for every year until it is paid in or received. Your money is invested and withdrawn in rupees of its own year, so these figures show what they would buy today.`,
+  todayTag: "today's money",
+  nominal: "In future rupees",
+  nominalS: "before removing inflation",
+  flatTitle: "Step-up SIP vs the same SIP without step-up",
+  flatSub: (y: number, amt: S) => `At year ${y}. Both start at ${amt} a month; only one is raised every year.`,
+  withStep: (p: number) => `With ${p}% yearly step-up`,
+  withoutStep: "Flat SIP, no step-up",
+  extra: "Extra from stepping up",
+  extraS: (more: S) => `more value, for ${more} more invested`,
+  lgFlat: "Same SIP without step-up",
+  riskData: (src: S, d: S) => `Data: ${src}. As of ${d}.`,
+  estMark: "estimated, see the note below.",
+  riskLine: (desc: S, y: number, p: S, est: boolean) =>
+    `${desc}. Of SIPs held for ${y} years in the past, ${p} ended in a loss${est ? " (estimated)" : ""}. Shorter holding periods carry a higher chance of loss.`,
+  months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   cover: {
     title: "Mutual fund plan",
     plan: "Plan",
@@ -312,6 +333,27 @@ const hi: PlannerText = {
     "**फ्लेक्सी कैप के आँकड़े अनुमानित हैं।** इस श्रेणी का कोई अलग इंडेक्स उस अध्ययन में नहीं है। फ्लेक्सी कैप फंड का बेंचमार्क आमतौर पर NIFTY 500 TRI होता है, जिसमें लगभग तीन-चौथाई हिस्सा बड़ी कंपनियों का ही रहता है, इसलिए यहाँ आँकड़े लार्ज कैप से थोड़े ऊपर और मिड कैप से नीचे रखे गए हैं। NIFTY 500 TRI का 10 साल का CAGR लगभग 14.85% रहा है (जनवरी 2026 तक)।",
   disclaimer: (r) =>
     `**ज़रूरी बात:** यह सिर्फ़ एक कैलकुलेटर है, निवेश सलाह नहीं। ${r}% रिटर्न एक अनुमान है, कोई गारंटी नहीं। असली रिटर्न इससे ज़्यादा या कम हो सकता है, और बीच में रकम घट भी सकती है। पिछला प्रदर्शन भविष्य में बना रहे, यह ज़रूरी नहीं। टैक्स की गणना अनुमानित है (इक्विटी फंड: 1 साल बाद ₹1.25 लाख से ऊपर के मुनाफ़े पर 12.5%) और नियम बदल सकते हैं। म्यूचुअल फंड निवेश बाज़ार जोखिमों के अधीन हैं, योजना संबंधी सभी दस्तावेज़ ध्यान से पढ़ें।`,
+  /* ---- D-02, D-04, D-13 और 10.1 के लिए जोड़ा गया। Draft Hindi: InvestKaro to review and approve before launch (brief L-04, L-07). ---- */
+  showIn: "रकम किसमें दिखाएँ",
+  inFuture: "आने वाले रुपये",
+  inToday: "आज के रुपये",
+  todayNote: (i) =>
+    `आज के रुपयों में, ${i}% सालाना महँगाई मानकर: हर रुपये को, जिस साल वह लगा या मिला, उतने सालों के लिए (1 + ${i}%) से भाग दिया गया है। यानी ये रकमें बताती हैं कि आज के हिसाब से उनसे कितना ख़रीदा जा सकता।`,
+  todayTag: "आज के रुपये",
+  nominal: "आने वाले रुपयों में",
+  nominalS: "महँगाई घटाने से पहले",
+  flatTitle: "स्टेप-अप SIP बनाम बिना बढ़ाए वही SIP",
+  flatSub: (y, amt) => `साल ${y} पर। दोनों ${amt} महीना से शुरू, पर एक को हर साल बढ़ाया गया।`,
+  withStep: (p) => `हर साल ${p}% बढ़ाकर`,
+  withoutStep: "बिना बढ़ाए, वही SIP",
+  extra: "बढ़ाने से ज़्यादा मिला",
+  extraS: (more) => `ज़्यादा रकम, ${more} ज़्यादा जमा करके`,
+  lgFlat: "बिना बढ़ाए वही SIP",
+  riskData: (src, d) => `आँकड़े: ${src}। ${d} तक के।`,
+  estMark: "अनुमानित, नीचे का नोट देखिए।",
+  riskLine: (desc, y, p, est) =>
+    `${desc}। पहले ${y} साल तक चली SIP में से ${p} घाटे में रहीं${est ? " (अनुमानित)" : ""}। जितनी कम अवधि, घाटे का मौका उतना ज़्यादा।`,
+  months: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
   cover: {
     title: "म्यूचुअल फंड प्लान",
     plan: "प्लान",

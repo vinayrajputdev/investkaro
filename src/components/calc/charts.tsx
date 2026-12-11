@@ -19,6 +19,7 @@ export const C = {
   grid: "#e3eaf1",
   mute: "#5c6a82",
   empty: "#dfe6ee",
+  low: "#b7791f",
 };
 const NUM = "var(--font-archivo), sans-serif";
 
@@ -31,12 +32,15 @@ export function GrowthBars({
   invY,
   view,
   onPick,
+  ghost,
 }: {
   rows: BarRow[];
   accY: number;
   invY: number;
   view: number;
   onPick: (y: number) => void;
+  /** Optional comparison value per row (same index as `rows`), drawn as a dashed line: the flat SIP beside a step-up SIP. */
+  ghost?: number[];
 }) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const H = W < 500 ? 220 : 270;
@@ -44,7 +48,7 @@ export function GrowthBars({
   const n = rows.length - 1;
   if (n < 1) return <div ref={ref} />;
   let max = 0;
-  for (let k = 1; k < rows.length; k++) max = Math.max(max, rows[k].bal, rows[k].inv);
+  for (let k = 1; k < rows.length; k++) max = Math.max(max, rows[k].bal, rows[k].inv, ghost?.[k] ?? 0);
   if (max <= 0) max = 1;
   const bw = (W - pad.l - pad.r) / n;
   const gap = Math.min(5, bw * 0.22);
@@ -77,6 +81,20 @@ export function GrowthBars({
             </g>
           );
         })}
+        {ghost && ghost.length > 1 && (
+          <path
+            d={rows
+              .slice(1)
+              .map((r, k) => `${k ? "L" : "M"}${(pad.l + k * bw + bw / 2).toFixed(1)} ${(pad.t + plotH - ((ghost[k + 1] ?? 0) / max) * plotH).toFixed(1)}`)
+              .join(" ")}
+            fill="none"
+            stroke={C.pol}
+            strokeWidth={2}
+            strokeDasharray="5 4"
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+        )}
         <line x1={pad.l} y1={pad.t + plotH} x2={W - pad.r} y2={pad.t + plotH} stroke={C.pol} strokeWidth={1.5} />
       </svg>
     </div>
@@ -250,6 +268,59 @@ export function IrrBars({ rows, infl, inflLabel }: { rows: { l: string; v: numbe
         <text x={ix + 4} y={H - 3} fontSize={12} fontWeight={700} fill={C.risk}>
           {inflLabel} {infl}%
         </text>
+      </svg>
+    </div>
+  );
+}
+
+/** A few lines over years 0..T on one axis (used for the bad / normal / good market view). */
+export function Lines({ T, series, lang }: { T: number; series: { l: string; c: string; v: number[]; dash?: boolean }[]; lang: Locale }) {
+  const [ref, W] = useWidth<HTMLDivElement>(640);
+  const H = W < 500 ? 200 : 230,
+    pl = W < 500 ? 46 : 70,
+    pr = 10,
+    pt = 12,
+    pb = 26;
+  const cw = W - pl - pr,
+    ch = H - pt - pb;
+  let max = 0;
+  series.forEach((s) => s.v.forEach((v) => (max = Math.max(max, v))));
+  if (max <= 0) max = 1;
+  const X = (y: number) => pl + (y / Math.max(1, T)) * cw;
+  const Y = (v: number) => pt + ch - (Math.max(0, v) / max) * ch;
+  const stepY = T > 24 ? 5 : T > 12 ? 3 : 2;
+  const axis = (v: number) => shortR(v, lang).replace("₹", "").replace(" lakh", "L").replace(" crore", "Cr").replace(" लाख", "L").replace(" करोड़", "Cr");
+  return (
+    <div ref={ref}>
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={series.map((s) => s.l).join(", ")} className="block overflow-visible">
+        {[0, 1, 2, 3, 4].map((i) => {
+          const gv = (max * i) / 4,
+            gy = Y(gv);
+          return (
+            <g key={i}>
+              <line x1={pl} y1={gy} x2={W - pr} y2={gy} stroke={C.grid} />
+              <text x={pl - 6} y={gy + 4} textAnchor="end" fontSize={11} fill={C.mute} fontFamily={NUM}>
+                {axis(gv)}
+              </text>
+            </g>
+          );
+        })}
+        {Array.from({ length: Math.floor(T / stepY) + 1 }, (_, i) => i * stepY).map((k) => (
+          <text key={k} x={X(k)} y={H - 8} textAnchor="middle" fontSize={11} fill={C.mute} fontFamily={NUM}>
+            {k}
+          </text>
+        ))}
+        {series.map((s) => (
+          <path
+            key={s.l}
+            d={s.v.map((v, j) => `${j ? "L" : "M"}${X(j).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ")}
+            fill="none"
+            stroke={s.c}
+            strokeWidth={s.dash ? 2 : 2.5}
+            strokeDasharray={s.dash ? "5 4" : undefined}
+            strokeLinejoin="round"
+          />
+        ))}
       </svg>
     </div>
   );

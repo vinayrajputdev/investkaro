@@ -8,7 +8,49 @@ import { commonText } from "@/i18n/calc-common";
 import { inr, pct, shortR } from "@/lib/fmt";
 import * as L from "@/lib/policy";
 import { ActionBar, EditInputs, FormCard, useShareableUrl, Check, Field, Legend, Panel, PrintFooter, ReportCover, Rich, Stat, StatGrid, Step, Tiles, Warn, usePersisted } from "./kit";
-import { C, HBars, IrrBars, MoneyLines } from "./charts";
+import { C, HBars, IrrBars, Lines, MoneyLines } from "./charts";
+
+/* ---- Benefit Illustration, image or PDF (brief E-06) ---- */
+type Shot = { pages: string[]; name: string; total: number } | null;
+const SHOT_KEY = "ik-policy-img";
+/** Survives the client-side move from the form to the results page, even when sessionStorage is full. */
+let shotCache: Shot = null;
+const MAX_PAGES = 20;
+const isPdf = (f: File) => f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+
+/**
+ * Renders each page of a PDF to a JPEG, in the browser. pdf.js is loaded only
+ * here, when a PDF is chosen. The legacy build runs on older phone browsers
+ * too; Turbopack bundles the worker from the `new URL(..., import.meta.url)`
+ * reference (Next docs: guides/lazy-loading, "new URL() and new Worker()").
+ */
+async function pdfPages(file: File) {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  if (!pdfjs.GlobalWorkerOptions.workerPort) {
+    pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
+  }
+  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+  const doc = await task.promise;
+  try {
+    const total = doc.numPages;
+    const pages: string[] = [];
+    for (let i = 1; i <= Math.min(total, MAX_PAGES); i++) {
+      const page = await doc.getPage(i);
+      // about 1300 px wide: sharp on A4 print, small enough to keep in the tab
+      const scale = Math.min(2.5, 1300 / page.getViewport({ scale: 1 }).width);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      await page.render({ canvas, viewport, background: "#ffffff" }).promise;
+      pages.push(canvas.toDataURL("image/jpeg", 0.82));
+      page.cleanup();
+    }
+    return { pages, total };
+  } finally {
+    await task.destroy();
+  }
+}
 
 export default function PolicyCompare({ lang, page }: { lang: Locale; page: "form" | "results" }) {
   const t = policyText[lang];
@@ -19,37 +61,66 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
   const yr = t.yrs;
   const yw = (n: number) => `${n} ${yr}`;
 
-  /* ---- attached Benefit Illustration (kept in memory only) ---- */
-  // Kept in this browser tab only (sessionStorage), never uploaded (brief E-06).
-  type Shot = { data: string; name: string } | null;
+  /* ---- attached Benefit Illustration: an image or a PDF (brief E-06) ----
+     Kept in this browser tab only (memory + sessionStorage), never uploaded.
+     A PDF is turned into one image per page right here, in the browser. */
   const [shot, setShotRaw] = useState<Shot>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
   const setShot = (v: Shot) => {
+    shotCache = v;
     setShotRaw(v);
     try {
-      if (v) sessionStorage.setItem("ik-policy-img", JSON.stringify(v));
-      else sessionStorage.removeItem("ik-policy-img");
-    } catch {}
+      if (v) sessionStorage.setItem(SHOT_KEY, JSON.stringify(v));
+      else sessionStorage.removeItem(SHOT_KEY);
+    } catch {
+      // Too big for sessionStorage: the in-memory copy still reaches the results page.
+      try {
+        sessionStorage.removeItem(SHOT_KEY);
+      } catch {}
+    }
   };
   useEffect(() => {
-    try {
-      const r = sessionStorage.getItem("ik-policy-img");
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (r) setShotRaw(JSON.parse(r));
-    } catch {}
+    let v: Shot = shotCache;
+    if (!v)
+      try {
+        const r = sessionStorage.getItem(SHOT_KEY);
+        if (r) {
+          const o = JSON.parse(r);
+          // older format: { data, name }
+          v = Array.isArray(o.pages) ? o : o.data ? { pages: [o.data], name: o.name || "", total: 1 } : null;
+        }
+      } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (v) setShotRaw(v);
   }, []);
   const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const load = (f?: File | null) => {
-    if (!f || !/^image\//.test(f.type)) return;
+    if (!f) return;
+    setErr(false);
+    if (isPdf(f)) {
+      setBusy(true);
+      pdfPages(f)
+        .then(({ pages, total }) => setShot({ pages, name: f.name || "", total }))
+        .catch(() => setErr(true))
+        .finally(() => setBusy(false));
+      return;
+    }
+    if (!/^image\//.test(f.type)) return;
     const r = new FileReader();
-    r.onload = () => setShot({ data: String(r.result), name: f.name || "" });
+    r.onload = () => setShot({ pages: [String(r.result)], name: f.name || "", total: 1 });
     r.readAsDataURL(f);
   };
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
       if (!items) return;
-      for (const it of items) if (it.type.startsWith("image")) return load(it.getAsFile());
+      for (const it of items) {
+        if (it.kind !== "file") continue;
+        const f = it.getAsFile();
+        if (f && (it.type.startsWith("image") || isPdf(f))) return load(f);
+      }
     };
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
@@ -66,6 +137,9 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
   const mfH = L.mfCalc(S, S.retHi, S.swp, aHi);
   const pure = L.mfCalc(S, S.ret, "none", 0);
   const pureH = L.mfCalc(S, S.retHi, "none", 0);
+  /* bad / normal / good market, all drawing the normal plan's amount (brief E-03) */
+  const paths = L.scenarios(S, aLo);
+  const pathColor = { bad: C.low, normal: C.mf, good: C.mf2 };
   const diff = mf.total - lic.got;
   const payN = L.payoutYears(S);
   const first = L.firstPayYear(S);
@@ -130,9 +204,14 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
   const ledger: [string, string, string, string][] = [[t.rOut, inr(lic.paid), inr(lic.paid + mf.extra), inr(lic.paid + mfH.extra)]];
   if (S.term > 0)
     ledger.push([t.rTerm, "n/a", inr(mf.termPaid), inr(mfH.termPaid)], [t.rInv, "n/a", inr(mf.invested), inr(mfH.invested)]);
+  /* Brief E-02: total paid, total received, final value, post-tax value, IRR,
+     inflation-adjusted value, on both sides. The policy amounts are taken as
+     tax-free (10(10D)), so before and after tax are the same for A. */
   ledger.push(
-    [t.rIn, inr(lic.got), inr(mf.total), inr(mfH.total)],
+    [t.rGross, inr(lic.got), inr(mf.total + mf.tax), inr(mfH.total + mfH.tax)],
     [t.rTax, t.rTaxNil, inr(mf.tax), inr(mfH.tax)],
+    [t.rIn, inr(lic.got), inr(mf.total), inr(mfH.total)],
+    [t.rLeft, inr(0), inr(mf.netLeft), inr(mfH.netLeft)],
     [t.rReal(S.infl), inr(lic.real), inr(mf.real), inr(mfH.real)],
     [t.rIrr, pct(lic.irr), pct(mf.irr), pct(mfH.irr)],
     [t.rPer, `${(lic.got / Math.max(1, lic.paid)).toFixed(2)}x`, `${(mf.total / Math.max(1, lic.paid)).toFixed(2)}x`, `${(mfH.total / Math.max(1, lic.paid)).toFixed(2)}x`],
@@ -174,7 +253,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
     cover.push(
       [cv.mfWd, t.swpfs[S.swpFreq][0]],
       [cv.waitSip, yw(Math.round(S.swpWait))],
-      [cv.wdYears, `${yw(L.swpYears(S))} (${cv.yrShort} ${L.swpStartYear(S) + 1} to ${L.swpEndYear(S)})`],
+      [cv.wdYears, `${yw(L.swpYears(S))} (${cv.yrShort} ${L.swpStartYear(S) + 1}–${L.swpEndYear(S)})`],
       [cv.each, sr(mf.perWd) + (S.swpAuto ? cv.auto : "")],
     );
   } else cover.push([cv.mfWd, S.swp === "match" ? cv.mirror : cv.nothing]);
@@ -183,6 +262,8 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
   if (S.term > 0) cover.push([cv.term, inr(S.term) + cv.perYr]);
   cover.push([cv.polIrr, pct(lic.irr)], [cv.mfIrr, pct(mf.irr)]);
   const file = "InvestKaro_PolicyVsMF";
+  /* one line describing the inputs, for the enquiry form (brief D-11) */
+  const summary = cover.map(([k, v]) => `${k}: ${v}`).join(" · ");
 
   /* ---- step 5 detail ---- */
   let swpDetail: React.ReactNode;
@@ -190,6 +271,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
     swpDetail = (
       <div className="mt-3 grid gap-3">
         <Tiles items={L.SWPFS.map((id) => ({ id, t: t.swpfs[id][0], d: t.swpfs[id][1] }))} value={S.swpFreq} onPick={(id) => set({ swpFreq: id })} />
+        <div className="grid gap-3 md:grid-cols-2 md:items-start">
         {field("swpWait", t.swpWait, t.swpWaitSub(L.swpStartYear(S) + 1), 0, 40, 1, "yr", [0, 2, 5, 8, 10])}
         {field("swpN", t.swpN, t.swpNSub(L.swpStartYear(S) + 1, L.swpEndYear(S)), 1, 50, 1, "yr", [10, 15, 20, 25, 30])}
         <Check label={t.swpAuto} sub={t.swpAutoSub} checked={S.swpAuto} onChange={(v) => set({ swpAuto: v })} />
@@ -204,6 +286,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
             "money",
             S.swpFreq === "monthly" ? [10000, 25000, 50000, 100000] : [100000, 200000, 500000, 1000000],
           )}
+        </div>
       </div>
     );
   } else {
@@ -224,7 +307,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
       <FormCard href={`${base}/results`} label={c.see} note={c.seeNote}>
 
       <Step n={1} title={t.s1} hint={t.s1h}>
-        <div className="grid gap-3">
+        <div className="grid gap-3 md:grid-cols-2 md:items-start">
           <div className="rounded-[14px] border border-line bg-white p-4">
             <label htmlFor="plan-name" className="block text-[14px] font-semibold text-navy">
               {t.planName}
@@ -239,7 +322,8 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
               className="mt-2.5 h-11 w-full rounded-[12px] bg-wash px-3 text-[16px] font-semibold text-navy outline-none ring-1 ring-transparent focus:bg-white focus:ring-forest/40"
             />
           </div>
-          {field("docIrr", t.docIrr, t.docIrrSub, 0, 15, 0.1, "pct", [0, 4.5, 5.5, 6.5])}
+          <div className="md:row-span-2">{field("docIrr", t.docIrr, t.docIrrSub, 0, 15, 0.1, "pct", [0, 4.5, 5.5, 6.5])}</div>
+          <div className="grid gap-2">
           <div
             role="button"
             tabIndex={0}
@@ -262,10 +346,22 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
               <span className="block text-[14px] font-semibold text-navy">{t.dropT}</span>
               <span className="mt-0.5 block text-[12.5px] text-navy/55">{t.dropS}</span>
             </span>
-            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => load(e.target.files?.[0])} />
+            <input ref={fileRef} type="file" accept="image/*,application/pdf,.pdf" className="hidden" onChange={(e) => load(e.target.files?.[0])} />
+          </div>
+          {busy && (
+            <p role="status" className="text-[12.5px] font-semibold text-forest">
+              {t.pdfBusy}
+            </p>
+          )}
+          {err && (
+            <p role="alert" className="text-[12.5px] font-semibold text-risk">
+              {t.pdfErr}
+            </p>
+          )}
+          <p className="text-[12.5px] text-navy/50">{t.privacyNote}</p>
           </div>
           {shot && (
-            <div className="rounded-[14px] border border-line bg-white p-3">
+            <div className="rounded-[14px] border border-line bg-white p-3 md:col-span-2">
               <div className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-navy/60">
                 <span className="min-w-0 flex-1 truncate">{t.shotCap}</span>
                 <button
@@ -280,17 +376,24 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
                   {t.remove}
                 </button>
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={shot.data} alt={t.shotCap} className="w-full rounded-[10px] border border-line" />
+              {shot.total > shot.pages.length && <p className="mb-2 text-[12.5px] text-navy/60">{t.pdfCap(shot.pages.length, shot.total)}</p>}
+              <div className={shot.pages.length > 1 ? "grid max-h-[520px] gap-3 overflow-y-auto sm:grid-cols-2" : ""}>
+                {shot.pages.map((src, i) => (
+                  <figure key={i} className="min-w-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={shot.pages.length > 1 ? `${t.shotCap}, ${t.pageN(i + 1, shot.pages.length)}` : t.shotCap} className="w-full rounded-[10px] border border-line" />
+                    {shot.pages.length > 1 && <figcaption className="mt-1 text-center text-[12px] text-navy/55">{t.pageN(i + 1, shot.pages.length)}</figcaption>}
+                  </figure>
+                ))}
+              </div>
             </div>
           )}
-          <p className="text-[12.5px] text-navy/50">{t.privacyNote}</p>
         </div>
       </Step>
 
       <Step n={2} title={t.s2} hint={t.s2h}>
         <Tiles items={L.FREQS.map((f) => ({ id: f.id, t: t.freqs[f.id][0], d: t.freqs[f.id][1] }))} value={S.freq} onPick={(id) => set({ freq: id })} min={120} />
-        <div className="mt-3 grid gap-3">
+        <div className="mt-3 grid gap-3 md:grid-cols-2 md:items-start">
           {field("prem", t.prem, t.premSub(inr(L.annualPremium(S))), 50, 2000000, 50, "money", qk)}
           {field("ppt", t.ppt, "", 1, 40, 1, "yr", [5, 10, 12, 15, 20])}
           {field("wait", t.wait, t.waitSub, 0, 40, 1, "yr", [0, 3, 5, 8, 10])}
@@ -300,7 +403,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
 
       <Step n={3} title={t.s3} hint={t.s3h}>
         <Tiles items={L.PAYS.map((id) => ({ id, t: t.pays[id][0], d: t.pays[id][1] }))} value={S.pay} onPick={(id) => set({ pay: id })} min={120} />
-        <div className="mt-3 grid gap-3">
+        <div className="mt-3 grid gap-3 md:grid-cols-2 md:items-start">
           {S.pay !== "lump" && field("yr", t.yr, t.yrSub(first), 1000, 5000000, 1000, "money", [50000, 100000, 200000, 500000])}
           {S.pay !== "lump" && field("yrN", t.yrN, "", 1, 50, 1, "yr", [5, 10, 20, 25, 30])}
           {S.pay !== "yearly" && field("lump", t.lump, "", 0, 100000000, 10000, "money", [500000, 1000000, 2500000, 5000000, 10000000])}
@@ -309,7 +412,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
       </Step>
 
       <Step n={4} title={t.s4} hint={t.s4h}>
-        <div className="grid gap-3">
+        <div className="grid gap-3 md:grid-cols-2 md:items-start">
           {field("ret", t.ret, t.retSub, 6, 20, 0.5, "pct", [10, 12, 14])}
           {field("retHi", t.retHi, t.retHiSub, 8, 24, 0.5, "pct", [14, 15, 16])}
           {field("retWd", t.retWd, t.retWdSub, 5, 14, 0.5, "pct", [8, 9, 10])}
@@ -317,7 +420,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
           {field("term", t.term, t.termSub, 0, 200000, 1000, "money", [0, 10000, 15000, 25000])}
           <Check label={t.ltcg} sub={t.ltcgSub} checked={S.ltcg} onChange={(v) => set({ ltcg: v })} />
         </div>
-        {(S.ret > 15 || S.retHi > 18) && (
+        {(S.ret > L.WARN_ABOVE || S.retHi > 18) && (
           <Warn>
             <Rich text={t.warn} />
           </Warn>
@@ -347,10 +450,10 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
   return (
     <div className="mx-auto max-w-[1100px]">
       {/* ---------- results ---------- */}
-      <div id="results" className="grid min-w-0 content-start gap-4">
+      <div id="results" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
         <ReportCover lang={lang} title={t.cover.title} rows={cover} />
 
-        <div className="no-print flex flex-wrap items-end justify-between gap-3">
+        <div className="no-print flex flex-wrap items-end justify-between gap-3 max-md:hidden">
           <EditInputs href={base} label={c.edit} />
           <div className="flex gap-2 text-[12.5px] font-semibold">
             <span className="rounded-full bg-navy/[0.07] px-3 py-1 text-navy">A · {t.pol}</span>
@@ -358,29 +461,32 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
           </div>
         </div>
 
-        <ActionBar lang={lang} title={t.pageTitle} file={file} />
+        <div className="max-md:hidden">
+          <ActionBar lang={lang} title={t.pageTitle} file={file} calc="compare" summary={summary} />
+        </div>
 
         {/* headline cards (brief E-02) */}
         <div className="grid gap-2.5 md:grid-cols-2">
-          <div className="grid gap-2.5 rounded-[24px] border border-navy/15 bg-white p-3">
+          <div className="grid content-start gap-2.5 rounded-[24px] border border-navy/15 bg-white p-3">
             <div className="px-2 pt-1 text-[13px] font-bold text-navy">
               {t.A} · {S.plan || t.pol}
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Stat k={t.cPaid} v={sr(lic.paid)} s={t.cPaidSub(yw(Math.round(S.ppt)), S.gst)} tone="a" />
               <Stat k={t.cGot} v={sr(lic.got)} s={t.cGotSub} tone="a" />
-              <div className="col-span-2">
-                <Stat k={t.cIrr} v={pct(lic.irr)} s={S.docIrr > 0 ? t.cIrrDoc(S.docIrr) : t.cIrrOwn} tone="a" />
-              </div>
+              <Stat k={t.cIrr} v={pct(lic.irr)} s={S.docIrr > 0 ? t.cIrrDoc(S.docIrr) : t.cIrrOwn} tone="a" />
+              <Stat k={t.cReal} v={sr(lic.real)} s={t.cRealSub(S.infl)} tone="a" />
             </div>
           </div>
-          <div className="grid gap-2.5 rounded-[24px] border border-forest/25 bg-moss/50 p-3">
+          <div className="grid content-start gap-2.5 rounded-[24px] border border-forest/25 bg-moss/50 p-3">
             <div className="px-2 pt-1 text-[13px] font-bold text-forest">
               {t.B} · {t.mf}
             </div>
             <div className="grid grid-cols-2 gap-2.5">
+              <Stat k={t.cPaid} v={sr(lic.paid + mf.extra)} s={t.cPaidSub(yw(Math.round(S.ppt)), S.gst)} tone="b" />
               <Stat k={t.cMfGot} v={sr(mf.total)} s={t.cMfGotSub} tone="b" />
               <Stat k={t.cMfIrr} v={pct(mf.irr)} s={t.cMfIrrSub(S.ret)} tone="b" />
+              <Stat k={t.cReal} v={sr(mf.real)} s={t.cRealSub(S.infl)} tone="b" />
               <div className="col-span-2">
                 <Stat k={t.cDiff} v={`${diff >= 0 ? "+" : ""}${sr(diff)}`} s={t.cDiffSub} tone={diff >= 0 ? "b" : "warn"} />
               </div>
@@ -448,9 +554,9 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
           <HBars
             lang={lang}
             items={[
-              { l: `${t.A} · ${t.today}`, v: lic.real, c: C.amber },
-              { l: `B @ ${S.ret}% · ${t.today}`, v: mf.real, c: C.amber },
-              { l: `B @ ${S.retHi}% · ${t.today}`, v: mfH.real, c: "#f8c460" },
+              { l: `${t.A} · ${t.today}`, v: lic.real, c: C.pol },
+              { l: `B @ ${S.ret}% · ${t.today}`, v: mf.real, c: C.mf },
+              { l: `B @ ${S.retHi}% · ${t.today}`, v: mfH.real, c: C.mf2 },
             ]}
           />
         </Panel>
@@ -477,6 +583,107 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
               { c: C.inv, l: t.lgPrem, dash: true },
             ]}
           />
+        </Panel>
+
+        {/* optional bad / normal / good market view, closed by default (brief E-03) */}
+        <Panel>
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center gap-3 font-display text-[1.1rem] font-semibold text-navy">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-forest ring-1 ring-line">
+                <ChartLineUp size={20} weight="duotone" />
+              </span>
+              <span className="min-w-0">
+                {t.scTitle}
+                <span className="mt-0.5 block font-sans text-[13px] font-normal text-navy/60">{t.scOpen}</span>
+              </span>
+              <span className="no-print ml-auto text-2xl text-navy/40 transition-transform group-open:rotate-45">+</span>
+            </summary>
+            <div className="mt-4 grid gap-4">
+              <p className="text-[14px] leading-relaxed text-navy/65">{t.scSub}</p>
+              <div className="no-print grid grid-cols-3 gap-2.5">
+                {(
+                  [
+                    ["retBad", "bad"],
+                    ["ret", "normal"],
+                    ["retHi", "good"],
+                  ] as const
+                ).map(([key, name]) => (
+                  <label key={key} className="grid min-w-0 gap-1 text-[12.5px] font-semibold text-navy/65">
+                    <span className="truncate">{t.scNames[name]}</span>
+                    <span className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        max={30}
+                        step={0.5}
+                        value={S[key]}
+                        onChange={(e) => {
+                          const v = parseFloat(e.target.value);
+                          if (Number.isFinite(v)) set({ [key]: Math.max(0, Math.min(30, v)) } as Partial<L.PolicyState>);
+                        }}
+                        className="h-10 w-full min-w-0 rounded-[10px] bg-wash px-2.5 text-[16px] font-semibold text-navy outline-none ring-1 ring-line focus:bg-white focus:ring-forest/50 tabular"
+                      />
+                      <span className="shrink-0 font-normal text-navy/50">{t.scRet}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <Lines
+                T={T}
+                lang={lang}
+                series={[
+                  { l: `${t.A} · ${t.lgPol}`, c: C.pol, v: sPol },
+                  ...paths.map((p) => ({ l: `${t.scNames[p.key]} ${p.ret}%`, c: pathColor[p.key], v: [0, ...Array.from({ length: T }, (_, k) => p.rows[k]?.bal ?? 0)] })),
+                ]}
+              />
+              <Legend
+                items={[
+                  { c: C.pol, l: t.lgPol },
+                  ...paths.map((p) => ({ c: pathColor[p.key], l: `B · ${t.scNames[p.key]} ${p.ret}%` })),
+                ]}
+              />
+              <div className="table-scroll overflow-x-auto rounded-[14px] border border-line">
+                <table className="w-full min-w-[520px] border-collapse text-[13px] tabular">
+                  <thead>
+                    <tr className="bg-navy text-[12px] text-white">
+                      <th className="px-3 py-2.5 text-left font-semibold">{t.thWhat}</th>
+                      <th className="px-3 py-2.5 text-right font-semibold">
+                        {t.A} · {t.pol}
+                      </th>
+                      {paths.map((p) => (
+                        <th key={p.key} className="px-3 py-2.5 text-right font-semibold">
+                          B · {t.scNames[p.key]} {p.ret}%
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(
+                      [
+                        [t.rOut, inr(lic.paid), ...paths.map((p) => inr(lic.paid + p.extra))],
+                        [t.rIn, inr(lic.got), ...paths.map((p) => inr(p.total))],
+                        [t.rReal(S.infl), inr(lic.real), ...paths.map((p) => inr(p.real))],
+                        [t.rIrr, pct(lic.irr), ...paths.map((p) => pct(p.irr))],
+                        ...(paths.some((p) => p.short > 0) ? [[t.rShort, inr(0), ...paths.map((p) => inr(p.short))]] : []),
+                      ] as string[][]
+                    ).map((r) => (
+                      <tr key={r[0]} className="border-t border-line">
+                        <td className="bg-wash px-3 py-2.5 font-semibold text-navy">{r[0]}</td>
+                        {r.slice(1).map((v, i) => (
+                          <td key={i} className={`px-3 py-2.5 text-right ${i === 2 ? "font-semibold text-forest" : i > 0 ? "text-forest" : ""}`}>
+                            {v}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {S.swp === "custom" && L.swpYears(S) > 0 && <p className="text-[13px] text-navy/65">{t.scSame(sr(aLo))}</p>}
+              <p className="text-[13px] leading-relaxed text-navy/60">{t.scNote}</p>
+            </div>
+          </details>
         </Panel>
 
         <Panel title={t.pureTitle} sub={t.pureSub(T)} tone="moss">
@@ -564,7 +771,11 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
           </details>
         </Panel>
 
-        <ActionBar lang={lang} title={t.pageTitle} file={file} />
+        <ActionBar lang={lang} title={t.pageTitle} file={file} calc="compare" summary={summary} />
+        {/* Phones get the buttons only here, after the results. */}
+        <div className="no-print md:hidden">
+          <EditInputs href={base} label={c.edit} />
+        </div>
 
         <div className="avoid-break grid gap-2.5 border-t border-line pt-5 text-[12.5px] leading-relaxed text-navy/60">
           <p>
@@ -580,15 +791,17 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
         </div>
 
         {/* annexure page in the PDF (brief E-06, F-03 item 10) */}
-        {shot && (
-          <div className="print-only annexure">
-            <div className="mb-2 text-[12px] font-semibold text-navy/60">
-              {t.shotAnnex} · {shot.name}
+        {shot &&
+          shot.pages.map((src, i) => (
+            <div key={i} className="print-only annexure">
+              <div className="mb-2 text-[12px] font-semibold text-navy/60">
+                {t.shotAnnex} · {shot.name}
+                {shot.pages.length > 1 ? ` · ${t.pageN(i + 1, shot.pages.length)}` : ""}
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" className="mx-auto max-h-[230mm] w-auto max-w-full border border-line" />
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={shot.data} alt="" className="mx-auto max-h-[230mm] w-auto max-w-full border border-line" />
-          </div>
-        )}
+          ))}
       </div>
       <PrintFooter lang={lang} />
     </div>

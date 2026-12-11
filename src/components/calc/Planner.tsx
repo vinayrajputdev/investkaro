@@ -6,7 +6,8 @@ import { plannerText } from "@/i18n/calc-planner";
 import { commonText } from "@/i18n/calc-common";
 import { inr, shortR } from "@/lib/fmt";
 import * as P from "@/lib/planner";
-import { ActionBar, EditInputs, FormCard, useShareableUrl, Field, Legend, Panel, PrintFooter, ReportCover, Rich, Stat, StatGrid, Step, Tiles, Warn, usePersisted } from "./kit";
+import { RISK_SOURCE } from "@/lib/assumptions";
+import { ActionBar, EditInputs, FormCard, useShareableUrl, Field, Legend, Panel, PrintFooter, ReportCover, Rich, RiskNote, Stat, StatGrid, Step, Tiles, Warn, usePersisted } from "./kit";
 import { C, CompareBars, CorpusLine, DotGrid, Donut, GrowthBars } from "./charts";
 
 export default function Planner({ lang, page }: { lang: Locale; page: "form" | "results" }) {
@@ -22,12 +23,20 @@ export default function Planner({ lang, page }: { lang: Locale; page: "form" | "
     totY = aY + wY,
     iY = P.investYears(S);
   const view = Math.max(1, Math.min(S.viewYear, totY));
-  const row = sim.rows[Math.min(view, sim.rows.length - 1)] ?? sim.rows[sim.rows.length - 1];
+  const ri = Math.min(view, sim.rows.length - 1);
+  const row = sim.rows[ri] ?? sim.rows[sim.rows.length - 1];
+  /* Today's money view (brief D-04): the same rows, deflated. Nominal stays the default. */
+  const today = !!S.today;
+  const rRows = P.realRows(S, sim);
+  const vRows = today ? rRows : sim.rows;
+  const vrow = vRows[ri] ?? vRows[vRows.length - 1];
   const isWd = row.y > aY;
   const isWait = !isWd && row.y > iY;
   const adv = P.swpAdvice(S, sim);
   const tx = P.taxAt(row);
-  const gainNow = row.bal + row.wd - row.inv;
+  const gainNow = vrow.bal + vrow.wd - vrow.inv;
+  /* tax in today's money: yearly tax deflated when paid, exit tax at this year */
+  const taxShown = today ? vrow.tax + tx.exit / Math.pow(1 + S.infl / 100, row.y) : tx.total;
   const real = row.bal / Math.pow(1 + S.infl / 100, row.y);
   const cat = P.catOf(S);
   const rk = P.riskFor(S, aY > 0 ? aY : S.swpYears);
@@ -167,7 +176,21 @@ export default function Planner({ lang, page }: { lang: Locale; page: "form" | "
   const mf = P.growAt(S, S.ret),
     fd = P.fdCompare(S),
     lic = P.licCompare(S);
-  const mfTax = Math.max(0, mf - sim.invested - 125000) * 0.125;
+  const mfTax = Math.max(0, mf - sim.invested - P.LTCG_FREE) * P.LTCG_RATE;
+
+  /* ---- step-up vs the same SIP without step-up (brief 10.1) ---- */
+  const flatS = P.flatTwin(S);
+  const flatSim = m === "step" ? P.simulate(flatS) : null;
+  const fRows = flatSim ? (today ? P.realRows(flatS, flatSim) : flatSim.rows) : null;
+  const frow = fRows ? fRows[Math.min(ri, fRows.length - 1)] : null;
+
+  /* "as of" date of the risk data (brief D-13) */
+  const asOf = (iso: string) => {
+    const [y, mo, d] = iso.split("-").map(Number);
+    return `${d} ${t.months[mo - 1]} ${y}`;
+  };
+  /* one line describing the inputs, for the enquiry form (brief D-11) */
+  const summary = cover.map(([k, v]) => `${k}: ${v}`).join(" · ");
 
   const base = `/${lang}/calculators/mutual-fund-planner`;
   if (page === "form")
@@ -183,11 +206,11 @@ export default function Planner({ lang, page }: { lang: Locale; page: "form" | "
       </Step>
       <Step n={2} title={t.s2} hint={t.s2h}>
         <Tiles items={P.CATS.map((x) => ({ id: x.id, t: t.cats[x.id][0], d: t.cats[x.id][1] }))} value={S.cat} onPick={(id) => set({ cat: id, ret: P.CATS.find((x) => x.id === id)!.def })} />
-        {S.ret > 15 && <Warn>{t.warnHigh(S.ret)}</Warn>}
+        {S.ret > P.WARN_ABOVE && <Warn>{t.warnHigh(S.ret)}</Warn>}
         <p className="mt-3 rounded-[14px] bg-wash p-3.5 text-[13px] leading-relaxed text-navy/70">{t.warnCat(cat.hist, cat.def)}</p>
       </Step>
       <Step n={3} title={t.s3} hint={t.s3h}>
-        <div className="grid gap-3">{inputs}</div>
+        <div className="grid gap-3 md:grid-cols-2 md:items-start">{inputs}</div>
       </Step>
     
       </FormCard>
@@ -197,15 +220,17 @@ export default function Planner({ lang, page }: { lang: Locale; page: "form" | "
   return (
     <div className="mx-auto max-w-[1100px]">
       {/* ---------- results ---------- */}
-      <div id="results" className="grid min-w-0 content-start gap-4">
+      <div id="results" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
         <ReportCover lang={lang} title={t.cover.title} rows={cover} />
 
-        <div className="no-print flex flex-wrap items-end justify-between gap-3">
+        <div className="no-print flex flex-wrap items-end justify-between gap-3 max-md:hidden">
           <EditInputs href={base} label={c.edit} />
           <span className="rounded-full bg-moss px-3 py-1 text-[12.5px] font-semibold text-forest">{t.illustrative}</span>
         </div>
 
-        <ActionBar lang={lang} title={t.pageTitle} file={file} />
+        <div className="max-md:hidden">
+          <ActionBar lang={lang} title={t.pageTitle} file={file} calc="planner" summary={summary} />
+        </div>
 
         {/* scrubber (brief D-05) */}
         <div className="avoid-break relative overflow-hidden rounded-[24px] bg-navy p-5 text-white md:p-7">
@@ -224,7 +249,12 @@ export default function Planner({ lang, page }: { lang: Locale; page: "form" | "
             </div>
             <div className="text-right">
               <div className="text-[13px] font-semibold text-white/60">{t.atYear}</div>
-              <div className="font-display text-[2.1rem] font-semibold leading-none tracking-[-0.02em] text-amber tabular md:text-[2.6rem]">{sr(row.bal)}</div>
+              <div className="font-display text-[2.1rem] font-semibold leading-none tracking-[-0.02em] text-amber tabular md:text-[2.6rem]">{sr(vrow.bal)}</div>
+              {today && (
+                <div className="mt-1.5 text-[12.5px] font-semibold text-white/60">
+                  {t.todayTag} · {t.nominal} {sr(row.bal)}
+                </div>
+              )}
             </div>
           </div>
           <input
@@ -240,27 +270,62 @@ export default function Planner({ lang, page }: { lang: Locale; page: "form" | "
           />
         </div>
 
+        {/* nominal / today's money (brief D-04) */}
+        <div className="grid gap-2">
+          <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="text-[13px] font-semibold text-navy/60">{t.showIn}</span>
+            <div role="group" aria-label={t.showIn} className="inline-flex rounded-full bg-wash p-1 ring-1 ring-line">
+              {[
+                { on: false, l: t.inFuture },
+                { on: true, l: t.inToday },
+              ].map((o) => (
+                <button
+                  key={o.l}
+                  type="button"
+                  aria-pressed={today === o.on}
+                  onClick={() => set({ today: o.on })}
+                  className={`h-9 rounded-full px-4 text-[13.5px] font-semibold transition-colors ${today === o.on ? "bg-navy text-white" : "text-navy/70 hover:text-navy"}`}
+                >
+                  {o.l}
+                </button>
+              ))}
+            </div>
+          </div>
+          {today && <p className="text-[13px] leading-relaxed text-navy/60">{t.todayNote(S.infl)}</p>}
+        </div>
+
         <StatGrid>
-          <Stat k={t.invested} v={sr(row.inv)} s={t.investedS} tone="accent" />
+          <Stat k={t.invested} v={sr(vrow.inv)} s={t.investedS} tone="accent" />
           <Stat k={t.gain} v={sr(gainNow)} s={t.gainS} tone="gain" />
-          <Stat k={t.total} v={sr(row.bal)} s={t.totalS} />
-          {wY > 0 && <Stat k={t.withdrawn} v={sr(row.wd)} s={t.withdrawnS} />}
+          <Stat k={t.total} v={sr(vrow.bal)} s={t.totalS} />
+          {wY > 0 && <Stat k={t.withdrawn} v={sr(vrow.wd)} s={t.withdrawnS} />}
           <Stat k={t.irr} v={sim.irr === null ? "n/a" : `${sim.irr.toFixed(1)}%`} s={t.irrNote(S.ret)} />
-          <Stat k={t.real} v={sr(real)} s={t.realS} />
-          {tx.total > 0 && <Stat k={t.taxC} v={sr(tx.total)} s={t.taxCS} />}
-          {tx.total > 0 && <Stat k={t.netC} v={sr(row.bal + row.wd - tx.total)} s={t.netCS} tone="gain" />}
+          {today ? <Stat k={t.nominal} v={sr(row.bal)} s={t.nominalS} /> : <Stat k={t.real} v={sr(real)} s={t.realS} />}
+          {tx.total > 0 && <Stat k={t.taxC} v={sr(taxShown)} s={t.taxCS} />}
+          {tx.total > 0 && <Stat k={t.netC} v={sr(vrow.bal + vrow.wd - taxShown)} s={t.netCS} tone="gain" />}
         </StatGrid>
 
+        {/* step-up vs the same SIP without step-up (brief 10.1) */}
+        {frow && (
+          <Panel title={t.flatTitle} sub={t.flatSub(row.y, inr(S.sip))} tone="moss">
+            <StatGrid>
+              <Stat k={t.withStep(S.stepup)} v={sr(vrow.bal)} s={`${t.invested} ${sr(vrow.inv)}`} tone="b" />
+              <Stat k={t.withoutStep} v={sr(frow.bal)} s={`${t.invested} ${sr(frow.inv)}`} />
+              <Stat k={t.extra} v={`${vrow.bal - frow.bal >= 0 ? "+" : ""}${sr(vrow.bal - frow.bal)}`} s={t.extraS(sr(vrow.inv - frow.inv))} tone="gain" />
+            </StatGrid>
+          </Panel>
+        )}
 
         {/* growth (brief D-07) */}
-        <Panel title={t.growTitle} sub={t.growSub} icon={<ChartBar size={20} weight="duotone" />}>
-          <GrowthBars rows={sim.rows} accY={aY} invY={iY} view={row.y} onPick={(y) => set({ viewYear: y })} />
+        <Panel title={t.growTitle} sub={today ? `${t.growSub} (${t.todayTag})` : t.growSub} icon={<ChartBar size={20} weight="duotone" />}>
+          <GrowthBars rows={vRows} accY={aY} invY={iY} view={row.y} onPick={(y) => set({ viewYear: y })} ghost={fRows ? fRows.map((r) => r.bal) : undefined} />
           <Legend
             items={[
               { c: C.inv, l: t.lgInv },
               { c: C.mf, l: t.lgGain },
               ...(aY > iY ? [{ c: C.wait, l: t.lgWait }] : []),
               ...(wY > 0 ? [{ c: C.amber, l: t.lgCorpus }] : []),
+              ...(fRows ? [{ c: C.pol, l: t.lgFlat, dash: true }] : []),
             ]}
           />
         </Panel>
@@ -307,6 +372,11 @@ export default function Planner({ lang, page }: { lang: Locale; page: "form" | "
                 { c: C.empty, l: t.ok },
               ]}
             />
+            {/* source and "as of" (brief D-13) */}
+            <p className="mt-3 text-[12px] leading-relaxed text-navy/55">
+              {t.riskData(RISK_SOURCE.source, asOf(RISK_SOURCE.asOf))}
+              {cat.est ? ` * ${t.estMark}` : ""}
+            </p>
           </Panel>
         </div>
 
@@ -392,7 +462,16 @@ export default function Planner({ lang, page }: { lang: Locale; page: "form" | "
           </details>
         </Panel>
 
-        <ActionBar lang={lang} title={t.pageTitle} file={file} />
+        {/* chosen fund category risk line, printed in the PDF (brief F-03 item 6) */}
+        <RiskNote lang={lang} category={t.cats[S.cat][0]}>
+          {t.riskLine(t.cats[S.cat][1], rk.tenure, rk.pct === 0 ? t.almostZero : t.about(rk.pct), !!cat.est)}
+        </RiskNote>
+
+        <ActionBar lang={lang} title={t.pageTitle} file={file} calc="planner" summary={summary} />
+        {/* Phones get the buttons only here, after the results. */}
+        <div className="no-print md:hidden">
+          <EditInputs href={base} label={c.edit} />
+        </div>
 
         {/* sources and disclaimer (brief R-02, R-03, R-12) */}
         <div className="avoid-break grid gap-2.5 border-t border-line pt-5 text-[12.5px] leading-relaxed text-navy/60">

@@ -133,10 +133,14 @@ html[lang="hi"] .font-display {
   display: none;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-sky);
-  outline-offset: 3px;
-  border-radius: 8px;
+/* In the base layer so an element's own `outline-none` wins: text inputs show
+   focus on their box (ring or border) rather than a second outline inside it. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

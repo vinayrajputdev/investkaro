@@ -1,35 +1,89 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CheckCircle, Phone } from "@phosphor-icons/react";
+import { Check, CheckCircle, Phone, X } from "@phosphor-icons/react";
 import type { Dict, Locale } from "@/i18n";
 import { CONTACT } from "@/i18n";
 import { Reveal } from "./motion";
+import { cityOk, cleanMobile, emailOk, leadMeta, mobileOk, nameOk, readUtm, sendLead } from "@/lib/lead";
 
-type Field = "name" | "mobile" | "email" | "city" | "consent";
+type Field = "name" | "mobile" | "email" | "city" | "interest" | "consent";
 const ease = [0.16, 1, 0.3, 1] as const;
 
-// Brief A-07 short enquiry, G-07 honeypot. No backend yet: submit is a
-// stand-in until the client picks a CRM or form endpoint.
+// Short form for home, articles and calculators (brief A-07, G-01: name,
+// mobile, city, interest, consent), G-07 honeypot.
 export default function CtaEnquiry({ lang, t }: { lang: Locale; t: Dict["cta"] }) {
   const reduce = !!useReducedMotion();
+  const reduceRef = useRef(reduce);
+  useEffect(() => {
+    reduceRef.current = reduce;
+  }, [reduce]);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  // "Discuss this plan" on a calculator result: what the enquiry is about (brief D-11, E-10).
+  const [context, setContext] = useState("");
+
+  // Remember the landing page's UTM tags before the visitor moves on.
+  useEffect(() => {
+    readUtm();
+  }, []);
+
+  // "Enquire" links pre-select an interest (brief C-01): from another page with
+  // ?interest=<key>, on this page with a data-interest attribute on the link.
+  // A data-context attribute on the same link adds an "About: ..." line (brief D-11).
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const tick = useCallback((form: HTMLFormElement, keys: string[]) => {
+    form.querySelectorAll<HTMLInputElement>('input[name="interest"]').forEach((i) => {
+      if (keys.includes(i.value)) i.checked = true;
+    });
+  }, []);
+  const preselect = useCallback(
+    (form: HTMLFormElement | null) => {
+      formRef.current = form;
+      const want = form && new URLSearchParams(window.location.search).get("interest");
+      if (want) tick(form, want.split(","));
+    },
+    [tick],
+  );
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest<HTMLElement>("[data-interest], [data-context]");
+      if (!el) return;
+      if (el.dataset.context && formRef.current) {
+        setContext(el.dataset.context);
+        // Go to the form itself (on phones it sits a screen below #talk) so the visitor sees the line.
+        e.preventDefault();
+        (formRef.current.closest("[data-form-card]") ?? formRef.current).scrollIntoView({ block: "start", behavior: reduceRef.current ? "auto" : "smooth" });
+      }
+      const key = el.dataset.interest;
+      if (!key || !formRef.current) return;
+      tick(formRef.current, [key]);
+      setErrors((prev) => {
+        const rest = { ...prev };
+        delete rest.interest;
+        return rest;
+      });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [tick]);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     if (f.get("company")) return; // honeypot
     const name = String(f.get("name") ?? "").trim();
-    const mobile = String(f.get("mobile") ?? "").replace(/\D/g, "");
+    const mobile = cleanMobile(String(f.get("mobile") ?? ""));
     const city = String(f.get("city") ?? "").trim();
     const email = String(f.get("email") ?? "").trim();
+    const interest = f.getAll("interest").map(String);
     const next: Partial<Record<Field, string>> = {};
-    if (name.length < 2) next.name = t.errName;
-    if (!/^[6-9]\d{9}$/.test(mobile)) next.mobile = t.errMobile;
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) next.email = t.errEmail;
-    if (city.length < 2) next.city = t.errCity;
+    if (!nameOk(name)) next.name = t.errName;
+    if (!mobileOk(mobile)) next.mobile = t.errMobile;
+    if (!emailOk(email)) next.email = t.errEmail;
+    if (!cityOk(city)) next.city = t.errCity;
+    if (!interest.length) next.interest = t.errInterest;
     if (!f.get("consent")) next.consent = t.errConsent;
     setErrors(next);
     if (Object.keys(next).length) {
@@ -38,7 +92,18 @@ export default function CtaEnquiry({ lang, t }: { lang: Locale; t: Dict["cta"] }
       return;
     }
     setState("sending");
-    await new Promise((r) => setTimeout(r, 700));
+    await sendLead({
+      name,
+      mobile,
+      email,
+      city,
+      interest,
+      consent: true,
+      kind: "enquiry",
+      context: context || undefined,
+      ...leadMeta(lang),
+    });
+    setContext("");
     setState("done");
   };
 
@@ -87,7 +152,7 @@ export default function CtaEnquiry({ lang, t }: { lang: Locale; t: Dict["cta"] }
                 animate={reduce ? undefined : { rotate: 360 }}
                 transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
               />
-              <div className="relative rounded-[27px] bg-white p-5 text-navy md:p-10">
+              <div data-form-card className="relative scroll-mt-24 rounded-[27px] bg-white p-5 text-navy md:p-10">
                 <div className="mb-5 text-center md:mb-7">
                   <h3 className="font-display text-[1.5rem] font-semibold leading-tight md:text-[2rem]">{t.formTitle}</h3>
                   <p className="mt-1 text-[14px] text-navy/60 md:mt-1.5 md:text-[15px]">{t.formSub}</p>
@@ -122,13 +187,43 @@ export default function CtaEnquiry({ lang, t }: { lang: Locale; t: Dict["cta"] }
                 ) : (
                   <motion.form
                     key="form"
+                    ref={preselect}
                     noValidate
                     onSubmit={submit}
+                    // A field's error goes as soon as the visitor edits that field.
+                    onChange={(e) => {
+                      const el: EventTarget = e.target;
+                      if (!(el instanceof HTMLInputElement)) return;
+                      const n = el.name as Field;
+                      if (!errors[n]) return;
+                      setErrors((prev) => {
+                        const rest = { ...prev };
+                        delete rest[n];
+                        return rest;
+                      });
+                    }}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     className="grid gap-3 md:gap-4"
                   >
+                    <div aria-live="polite" className={context ? "" : "-mt-3 md:-mt-4"}>
+                      {context && (
+                        <p className="flex items-start gap-2 rounded-[14px] bg-moss px-3.5 py-2.5 text-[13.5px] leading-snug text-navy">
+                          <span className="flex-1">
+                            <b className="font-semibold text-forest">{t.about}:</b> {context}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setContext("")}
+                            aria-label={`${t.aboutRemove}: ${context}`}
+                            className="-my-1.5 -mr-1.5 grid size-9 shrink-0 place-items-center rounded-full text-navy/55 transition-colors hover:bg-white hover:text-navy"
+                          >
+                            <X size={16} weight="bold" />
+                          </button>
+                        </p>
+                      )}
+                    </div>
                     <Input name="name" label={t.name} autoComplete="name" error={errors.name} />
                     <div>
                       <label htmlFor="f-mobile" className="text-sm font-medium text-navy/75">
@@ -154,7 +249,39 @@ export default function CtaEnquiry({ lang, t }: { lang: Locale; t: Dict["cta"] }
                       {errors.mobile && <Err id="e-mobile">{errors.mobile}</Err>}
                     </div>
                     <Input name="email" type="email" label={t.email} autoComplete="email" error={errors.email} />
-                    <Input name="city" label={t.city} autoComplete="address-level2" error={errors.city} />
+                    <Input name="city" label={t.city} autoComplete="address-level2" list="f-city-list" error={errors.city} />
+                    <datalist id="f-city-list">
+                      {t.places.map((p) => (
+                        <option key={p} value={p} />
+                      ))}
+                    </datalist>
+
+                    <fieldset aria-describedby={errors.interest ? "e-interest" : undefined}>
+                      <legend className="text-sm font-medium text-navy/75">
+                        {t.interest} <span className="font-normal text-navy/50">{t.interestHint}</span>
+                      </legend>
+                      <div className="mt-1.5 flex flex-wrap gap-2">
+                        {t.interests.map((o) => (
+                          <label
+                            key={o.key}
+                            className={`inline-flex h-11 cursor-pointer select-none items-center rounded-full border bg-wash px-4 text-[14px] font-medium text-navy/80 transition-colors hover:border-forest/50 has-checked:border-forest has-checked:bg-forest has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest ${
+                              errors.interest ? "border-risk" : "border-line"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              name="interest"
+                              value={o.key}
+                              aria-invalid={!!errors.interest}
+                              className="peer sr-only"
+                            />
+                            <Check aria-hidden weight="bold" className="-ml-0.5 mr-1.5 hidden size-4 peer-checked:inline" />
+                            {o.label}
+                          </label>
+                        ))}
+                      </div>
+                      {errors.interest && <Err id="e-interest">{errors.interest}</Err>}
+                    </fieldset>
 
                     {/* honeypot: hidden from people, filled by bots */}
                     <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
@@ -240,12 +367,14 @@ function Input({
   label,
   autoComplete,
   error,
+  list,
   type = "text",
 }: {
   name: string;
   label: string;
   autoComplete: string;
   error?: string;
+  list?: string;
   type?: string;
 }) {
   const id = `f-${name}`;
@@ -259,6 +388,7 @@ function Input({
         name={name}
         type={type}
         autoComplete={autoComplete}
+        list={list}
         aria-invalid={!!error}
         aria-describedby={error ? `e-${name}` : undefined}
         className={`mt-1.5 h-12 w-full rounded-[14px] md:h-13 border bg-wash px-4 text-[16px] text-navy outline-none transition-colors focus:border-forest focus:bg-white ${
