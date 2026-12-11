@@ -5,7 +5,7 @@ import Hero from "@/components/Hero";
 import FundHouses from "@/components/FundHouses";
 import WhyFunds from "@/components/WhyFunds";
 import ServicesBento from "@/components/ServicesBento";
-import SipCalculator from "@/components/SipCalculator";
+import CalcHub from "@/components/CalcHub";
 import Workflow from "@/components/Workflow";
 import Testimonials from "@/components/Testimonials";
 import LearnCards from "@/components/LearnCards";
@@ -25,7 +25,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Hero lang={lang} t={d.hero} units={d.units} />
         <FundHouses t={d.funds} />
         <WhyFunds t={d.why} units={d.units} />
-        <SipCalculator lang={lang} t={d.calc} units={d.units} />
+        <CalcHub lang={lang} />
         <ServicesBento lang={lang} t={d.services} units={d.units} />
         <Workflow lang={lang} t={d.how} talk={d.nav.talk} />
         <LearnCards lang={lang} t={d.learn} />

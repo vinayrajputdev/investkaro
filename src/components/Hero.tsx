@@ -86,7 +86,7 @@ export default function Hero({ lang, t, units }: { lang: Locale; t: Dict["hero"]
           >
             <Magnetic className="flex w-full sm:inline-flex sm:w-auto">
               <a
-                href={`/${lang}#calculator`}
+                href={`/${lang}/calculators/mutual-fund-planner`}
                 className="group inline-flex h-[52px] w-full items-center justify-center gap-3 sm:w-auto sm:justify-start rounded-full bg-amber pl-6 pr-1.5 font-semibold text-navy shadow-[0_14px_30px_-14px_rgb(20_33_61/0.55)] transition-transform active:scale-[0.97]"
               >
                 {t.calc}

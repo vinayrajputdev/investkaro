@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { FacebookLogo, InstagramLogo, LinkedinLogo, List, Phone, WhatsappLogo, X, YoutubeLogo } from "@phosphor-icons/react";
+import { CaretDown, ChartLineUp, FacebookLogo, InstagramLogo, LinkedinLogo, List, Phone, Scales, WhatsappLogo, X, YoutubeLogo } from "@phosphor-icons/react";
 import type { Dict, Locale } from "@/i18n";
 import { CONTACT, LANG_COOKIE } from "@/i18n";
+import { calcPagesText } from "@/i18n/calc-pages";
 import { Magnetic } from "./motion";
 
 export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
@@ -26,12 +27,18 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
     document.cookie = `${LANG_COOKIE}=${to}; path=/; max-age=31536000; samesite=lax`;
   };
 
+  const cp = calcPagesText[lang];
+  const calcs = [
+    { href: `/${lang}/calculators/${cp.planner.slug}`, label: cp.planner.name, line: cp.planner.line, Icon: ChartLineUp },
+    { href: `/${lang}/calculators/${cp.compare.slug}`, label: cp.compare.name, line: cp.compare.line, Icon: Scales },
+  ];
   const links = [
     { href: `/${lang}#services`, label: t.services },
-    { href: `/${lang}#calculator`, label: t.calculators },
+    { href: `/${lang}#calculator`, label: t.calculators, menu: true },
     { href: `/${lang}#how`, label: t.about },
     { href: `/${lang}#learn`, label: t.learn },
   ];
+  const linkCls = `group relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${solid ? "text-navy/80 hover:text-navy" : "text-white/85 hover:text-white"}`;
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-5">
@@ -66,16 +73,20 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
         </Link>
 
         <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Main">
-          {links.map((l) => (
+          {links.map((l) =>
+            l.menu ? (
+              <CalcMenu key={l.href} label={l.label} items={calcs} className={linkCls} solid={solid} active={path.includes("/calculators/")} />
+            ) : (
             <a
               key={l.href}
               href={l.href}
-              className={`group relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${solid ? "text-navy/80 hover:text-navy" : "text-white/85 hover:text-white"}`}
+              className={linkCls}
             >
               {l.label}
               <span className={`absolute inset-x-4 bottom-1.5 h-[2px] origin-left scale-x-0 rounded-full ${solid ? "bg-forest" : "bg-leaf"} transition-transform duration-300 ease-out group-hover:scale-x-100`} />
             </a>
-          ))}
+            ),
+          )}
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-2">
@@ -121,7 +132,32 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
               </button>
             </div>
             <nav className="mt-12 flex flex-col gap-2" aria-label="Mobile">
-              {[...links, { href: `/${lang}#talk`, label: t.talk }].map((l, i) => (
+              {[...links, { href: `/${lang}#talk`, label: t.talk }].map((l, i) =>
+                "menu" in l && l.menu ? (
+                  <motion.div
+                    key={l.href}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 + i * 0.06, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <span className="font-display text-4xl font-semibold tracking-tight">{l.label}</span>
+                    <div className="mt-3 grid gap-2">
+                      {calcs.map((c) => (
+                        <Link
+                          key={c.href}
+                          href={c.href}
+                          onClick={() => setOpen(false)}
+                          className="flex items-center gap-3 rounded-[16px] bg-white/85 p-3 text-navy"
+                        >
+                          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-navy text-leaf">
+                            <c.Icon size={22} weight="duotone" />
+                          </span>
+                          <span className="text-[17px] font-semibold leading-tight">{c.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </motion.div>
+                ) : (
                 <motion.a
                   key={l.href}
                   href={l.href}
@@ -133,7 +169,8 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
                 >
                   {l.label}
                 </motion.a>
-              ))}
+                ),
+              )}
             </nav>
 
             {/* Contact and social, pinned to the bottom of the menu. */}
@@ -181,6 +218,81 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
         )}
       </AnimatePresence>
     </header>
+  );
+}
+
+function CalcMenu({
+  label,
+  items,
+  className,
+  solid,
+  active,
+}: {
+  label: string;
+  items: { href: string; label: string; line: string; Icon: typeof ChartLineUp }[];
+  className: string;
+  solid: boolean;
+  active: boolean;
+}) {
+  const [show, setShow] = useState(false);
+  const mouse = useRef(false);
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => setShow(true)}
+      onMouseLeave={() => setShow(false)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShow(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setShow(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={show}
+        aria-haspopup="true"
+        // Mouse users already opened it on hover; a click must not close it again.
+        onPointerDown={(e) => (mouse.current = e.pointerType === "mouse")}
+        onKeyDown={() => (mouse.current = false)}
+        onClick={() => setShow((v) => (mouse.current ? true : !v))}
+        className={`${className} inline-flex items-center gap-1.5`}
+      >
+        {label}
+        <CaretDown size={14} weight="bold" className={`transition-transform duration-300 ${show ? "rotate-180" : ""}`} />
+        <span className={`absolute inset-x-4 bottom-1.5 h-[2px] origin-left rounded-full ${solid ? "bg-forest" : "bg-leaf"} transition-transform duration-300 ease-out ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
+      </button>
+      <AnimatePresence>
+        {show && (
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute left-1/2 top-full z-50 w-[380px] -translate-x-1/2 origin-top pt-3"
+          >
+            <div className="rounded-[22px] border border-line bg-white p-2 shadow-[0_30px_60px_-24px_rgb(20_33_61/0.4)]">
+              {items.map((c) => (
+                <Link
+                  key={c.href}
+                  href={c.href}
+                  onClick={() => setShow(false)}
+                  className="group/item flex items-start gap-3.5 rounded-[16px] p-3 transition-colors hover:bg-wash focus-visible:bg-wash"
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-navy text-leaf transition-colors group-hover/item:bg-forest group-hover/item:text-white">
+                    <c.Icon size={24} weight="duotone" />
+                  </span>
+                  <span>
+                    <span className="block text-[15.5px] font-semibold text-navy">{c.label}</span>
+                    <span className="mt-0.5 block text-[13.5px] leading-snug text-navy/60">{c.line}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 

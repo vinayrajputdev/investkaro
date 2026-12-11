@@ -194,3 +194,101 @@ html[lang="hi"] .italic {
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none; }
 }
+
+/* ---------- Detailed calculators: PDF report (brief Module F) ---------- */
+.print-only {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 11mm 20mm;
+    @bottom-left {
+      width: 160mm;
+      margin-bottom: 6mm;
+      padding: 2mm 3mm;
+      background: #14213d;
+      color: #fff;
+      font: 500 7.5px/1.4 var(--font-archivo), sans-serif;
+      white-space: pre-wrap;
+      vertical-align: middle;
+      border-radius: 2mm;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font: 600 9px var(--font-archivo), sans-serif;
+      color: #5c6a82;
+    }
+  }
+  html,
+  body {
+    background: #fff !important;
+    font-size: 12px;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-shadow: none !important;
+  }
+  header,
+  footer,
+  .no-print,
+  [data-site-chrome] {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  main,
+  .calc-wrap {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  .calc-wrap > div {
+    display: block !important;
+  }
+  #results {
+    display: block !important;
+  }
+  #results > * + * {
+    margin-top: 10px;
+  }
+  .avoid-break {
+    break-inside: avoid;
+  }
+  details > summary span.no-print {
+    display: none;
+  }
+  .table-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .table-scroll thead tr {
+    position: static !important;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  .annexure {
+    break-before: page;
+  }
+  .print-footer {
+    position: fixed;
+    bottom: -14mm;
+    left: 0;
+    right: 0;
+    display: flex !important;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #14213d;
+    color: #fff;
+    font-size: 8.5px;
+    line-height: 1.35;
+  }
+}
