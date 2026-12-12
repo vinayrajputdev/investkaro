@@ -105,7 +105,7 @@ export function ReportDialog({
       name,
       mobile,
       email: "",
-      city: "",
+      state: "",
       interest: calc ? [CALC_INTEREST[calc]] : [],
       consent: true,
       kind: "pdf-report",

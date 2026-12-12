@@ -7,7 +7,8 @@ export type Lead = {
   name: string;
   mobile: string;
   email: string;
-  city: string;
+  /** State or union territory, English name (client feedback 12 Dec: state only). */
+  state: string;
   interest: string[];
   consent: true;
   /** Where the lead came from: the enquiry form or the PDF download dialog. */
@@ -30,7 +31,7 @@ export const cleanMobile = (v: string) => v.replace(/\D/g, "");
 export const nameOk = (v: string) => v.trim().length >= 2;
 export const mobileOk = (v: string) => /^[6-9]\d{9}$/.test(cleanMobile(v));
 export const emailOk = (v: string) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
-export const cityOk = (v: string) => v.trim().length >= 2;
+export const stateOk = (v: string) => v.trim().length > 0;
 
 const UTM_KEY = "ik-utm";
 

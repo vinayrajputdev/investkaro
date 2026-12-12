@@ -43,6 +43,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
     { href: `/${lang}#calculator`, label: t.calculators, menu: true },
     { href: `/${lang}#how`, label: t.about },
     { href: `/${lang}#learn`, label: t.learn },
+    { href: `/${lang}/contact`, label: t.contact },
   ];
   const linkCls = `group relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${solid ? "text-navy/80 hover:text-navy" : "text-white/85 hover:text-white"}`;
 

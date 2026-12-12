@@ -403,7 +403,7 @@ export function ActionBar({
   const c = commonText[lang];
   const [open, setOpen] = useState(false);
   const name = calc ? calcPagesText[lang][calc].name : title;
-  const context = summary ? `${name} — ${summary}` : name;
+  const context = summary ? `${name}: ${summary}` : name;
   const share = () => {
     const url = window.location.href;
     window.open(`https://wa.me/?text=${encodeURIComponent(c.shareMsg(title, url))}`, "_blank", "noopener");

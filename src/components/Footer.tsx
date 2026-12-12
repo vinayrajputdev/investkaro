@@ -31,7 +31,7 @@ export default function Footer({ lang, t, nav }: { lang: Locale; t: Dict["footer
         { label: nav.calculators, href: `${p}#calculator` },
         { label: nav.services, href: `${p}#services` },
         { label: nav.about, href: `${p}#how` },
-        { label: nav.talk, href: `${p}#talk` },
+        { label: nav.contact, href: `${p}/contact` },
       ],
     },
     {

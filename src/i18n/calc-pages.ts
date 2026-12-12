@@ -15,9 +15,9 @@ const en = {
   },
   compare: {
     slug: "mf-vs-traditional",
-    name: "Mutual Fund vs Traditional",
+    name: "Mutual Fund vs Traditional Investment (LIC & FD)",
     line: "A traditional plan's payouts beside the same money in a mutual fund.",
-    title: "Mutual Fund vs Traditional Investment",
+    title: "Mutual Fund vs Traditional Investment (LIC & FD)",
     sub: "Enter the premium and payouts of a traditional plan as Option A. We put the same money into a mutual fund as Option B and show both side by side, with the effective return of each.",
     meta: "Compare a traditional plan's payouts with the same premiums in a mutual fund, with IRR, tax and a PDF report.",
     chips: ["Option A and Option B", "Effective return (IRR)", "Withdrawal plan", "PDF report"],
@@ -85,9 +85,9 @@ const hi: CalcPagesText = {
   },
   compare: {
     slug: "mf-vs-traditional",
-    name: "म्यूचुअल फंड बनाम पारंपरिक",
+    name: "म्यूचुअल फंड बनाम पारंपरिक निवेश (LIC और FD)",
     line: "पारंपरिक प्लान का भुगतान और वही पैसा म्यूचुअल फंड में, आमने-सामने।",
-    title: "म्यूचुअल फंड बनाम पारंपरिक निवेश",
+    title: "म्यूचुअल फंड बनाम पारंपरिक निवेश (LIC और FD)",
     sub: "पारंपरिक प्लान का प्रीमियम और भुगतान Option A में भरिए। वही पैसा म्यूचुअल फंड में Option B बनकर लगता है, और दोनों का असली रिटर्न साथ-साथ दिखता है।",
     meta: "पारंपरिक प्लान के भुगतान की तुलना उसी प्रीमियम के म्यूचुअल फंड से, IRR, टैक्स और PDF रिपोर्ट के साथ।",
     chips: ["Option A और Option B", "असली रिटर्न (IRR)", "निकासी का प्लान", "PDF रिपोर्ट"],

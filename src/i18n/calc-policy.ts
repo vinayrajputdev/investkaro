@@ -8,7 +8,7 @@ type S = string;
 type Pair = [S, S];
 
 const en = {
-  pageTitle: "Mutual fund vs traditional plan",
+  pageTitle: "Mutual Fund vs Traditional Investment (LIC & FD)",
   pageSub:
     "Put your existing policy next to a mutual fund with the same money on the same dates. Use the figures from your Benefit Illustration and download the comparison as a PDF.",
   crumbs: "Calculators",
@@ -251,7 +251,7 @@ const en = {
 export type PolicyText = typeof en;
 
 const hi: PolicyText = {
-  pageTitle: "म्यूचुअल फंड बनाम पारंपरिक प्लान",
+  pageTitle: "म्यूचुअल फंड बनाम पारंपरिक निवेश (LIC और FD)",
   pageSub:
     "अपनी मौजूदा पॉलिसी को उसी पैसे, उन्हीं तारीख़ों पर म्यूचुअल फंड के साथ रखकर देखिए। Benefit Illustration के आँकड़े भरिए और तुलना PDF में डाउनलोड कीजिए।",
   crumbs: "कैलकुलेटर",

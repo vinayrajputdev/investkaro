@@ -49,12 +49,7 @@ export default function GoalPlanner({ lang, page }: { lang: Locale; page: "form"
   );
 
   const riskNote = (
-    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-      <div className="rounded-[14px] border border-line bg-white p-3.5">
-        <div className="text-[12.5px] font-semibold text-navy/60">{t.meter}</div>
-        <div className="mt-0.5 text-[16px] font-bold text-risk">{t.meterVal}</div>
-        <p className="mt-1 text-[12.5px] leading-snug text-navy/55">{t.meterSub}</p>
-      </div>
+    <div className="mt-3 grid gap-3">
       <div className="rounded-[14px] border border-line bg-white p-3.5">
         <div className="text-[12.5px] font-semibold text-navy/60">{t.riskTitle}</div>
         <p className="mt-1 text-[14px] leading-snug text-navy">
@@ -264,9 +259,6 @@ export default function GoalPlanner({ lang, page }: { lang: Locale; page: "form"
                 { c: C.empty, l: t.ok },
               ]}
             />
-            <p className="mt-3 text-[12.5px] leading-snug text-navy/60">
-              {t.meter}: <b className="font-semibold text-risk">{t.meterVal}</b>. {t.meterSub}
-            </p>
           </Panel>
         </div>
 

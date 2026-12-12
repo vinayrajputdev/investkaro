@@ -23,7 +23,7 @@ export const MF = {
 
 /** Where the risk-by-holding-period table comes from (brief appendix B). */
 export const RISK_SOURCE = {
-  source: "NIFTY 50 TRI rolling-return study; NIFTY 50 annual returns 1990–2024 (InvestKaro planner)",
+  source: "NIFTY 50 TRI rolling-return study; NIFTY 50 annual returns 1990 to 2024 (InvestKaro planner)",
   asOf: "2026-12-01",
 };
 

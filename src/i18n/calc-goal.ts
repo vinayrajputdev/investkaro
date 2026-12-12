@@ -20,7 +20,7 @@ const en = {
     retirement: ["Retirement", "A corpus for after you stop working"],
     house: ["Buying a house", "Full price or the down payment"],
     marriage: ["Child's wedding", "The wedding and related costs"],
-    custom: ["Something else", "A car, a trip, anything with a date"],
+    custom: ["Wealth creation", "Grow a large sum over the long term"],
   } as Record<GoalId, Pair>,
   cats: {
     large: ["Large cap", "Steadiest of the four"],
@@ -45,9 +45,6 @@ const en = {
   warnHigh: (r: number) => `Higher assumed return (${r}%); real returns can be lower or negative. Planning around 12% is safer.`,
   warnCat: (hist: number, def: number) =>
     `This category historically averaged about ${hist}%, but the default here is ${def}%. Planning low is safer. This is an estimate, not a guarantee.`,
-  meter: "Riskometer",
-  meterVal: "Very High",
-  meterSub: "Equity funds usually carry this SEBI riskometer level. Check the scheme's own riskometer before investing.",
   riskLine: (y: number, p: S) => `Held ${y} years or more, about ${p} of past SIPs in this kind of fund ended in a loss.`,
   riskLineZero: (y: number) => `Held ${y} years or more, almost no past SIPs in this kind of fund ended in a loss.`,
   illustrative: "Illustrative estimate, not guaranteed",
@@ -151,7 +148,7 @@ const hi: GoalText = {
     retirement: ["रिटायरमेंट", "काम छोड़ने के बाद के लिए जमा पूँजी"],
     house: ["घर ख़रीदना", "पूरी कीमत या डाउन पेमेंट"],
     marriage: ["बच्चे की शादी", "शादी और उससे जुड़े ख़र्च"],
-    custom: ["कुछ और", "गाड़ी, घूमना, कोई भी तय तारीख़ वाला ख़र्च"],
+    custom: ["संपत्ति बनाना (वेल्थ क्रिएशन)", "लंबे समय में बड़ी रकम जोड़ना"],
   },
   cats: {
     large: ["बड़ी कंपनियाँ (Large Cap)", "सबसे कम उतार-चढ़ाव"],
@@ -176,9 +173,6 @@ const hi: GoalText = {
   warnHigh: (r) => `आपने ${r}% रिटर्न रखा है, जो ज़्यादा है। असली रिटर्न इससे कम या घाटे में भी हो सकता है। 12% के आसपास रखना ज़्यादा सुरक्षित है।`,
   warnCat: (hist, def) =>
     `इस तरह के फंड ने पहले औसतन लगभग ${hist}% दिया है, पर यहाँ ${def}% रखा गया है। कम मानकर प्लान करना ज़्यादा सुरक्षित है। यह अनुमान है, गारंटी नहीं।`,
-  meter: "रिस्कोमीटर",
-  meterVal: "बहुत ज़्यादा (Very High)",
-  meterSub: "इक्विटी फंड पर आमतौर पर SEBI रिस्कोमीटर का यही स्तर होता है। निवेश से पहले स्कीम का अपना रिस्कोमीटर ज़रूर देखिए।",
   riskLine: (y, p) => `${y} साल या उससे ज़्यादा टिके रहने पर, इस तरह के फंड में पहले की लगभग ${p} SIP घाटे में ख़त्म हुईं।`,
   riskLineZero: (y) => `${y} साल या उससे ज़्यादा टिके रहने पर, इस तरह के फंड में पहले की लगभग कोई SIP घाटे में ख़त्म नहीं हुई।`,
   illustrative: "यह सिर्फ़ अनुमान है, गारंटी नहीं",

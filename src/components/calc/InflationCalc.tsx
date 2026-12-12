@@ -151,7 +151,7 @@ export default function InflationCalc({ lang, page }: { lang: Locale; page: "for
           <Stat k={t.amount} v={sr(S.amount)} s={fut ? t.amountFutureS : t.amountTodayS(S.years)} tone="accent" />
           <Stat k={fut ? t.answerFuture : t.answerToday} v={sr(r.answer)} s={fut ? t.answerFutureS : t.answerTodayS} />
           <Stat k={fut ? t.rise : t.lost} v={sr(Math.abs(r.change))} s={fut ? t.riseS(pctS) : t.lostS(pctS)} />
-          <Stat k={t.double} v={dbl ? `${dbl} ${yr}` : "–"} s={dbl ? t.doubleS : t.doubleNone} />
+          <Stat k={t.double} v={dbl ? `${dbl} ${yr}` : "n/a"} s={dbl ? t.doubleS : t.doubleNone} />
         </StatGrid>
 
         <Panel title={t.ppTitle} tone="amber" icon={<ShoppingCart size={20} weight="duotone" />}>

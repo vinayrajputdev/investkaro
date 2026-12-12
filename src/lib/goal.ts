@@ -15,7 +15,8 @@ export const GOALS: { id: GoalId; cost: number; years: number }[] = [
   { id: "retirement", cost: 20000000, years: 25 },
   { id: "house", cost: 5000000, years: 10 },
   { id: "marriage", cost: 2000000, years: 18 },
-  { id: "custom", cost: 1000000, years: 5 },
+  // Shown as "Wealth creation" (client feedback 12 Dec); the id stays so saved inputs still load.
+  { id: "custom", cost: 5000000, years: 15 },
 ];
 
 export type GoalState = {

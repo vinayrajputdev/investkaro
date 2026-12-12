@@ -31,13 +31,13 @@ ok("no WebGL canvas in hero", (await page.locator("canvas").count()) === 0);
 
 // 3. Home shows the two calculator cards, no calculator inside.
 const cards = page.locator('#calculator a[href*="/calculators/"]');
-ok("home has 2 calculator cards", (await cards.count()) === 2, String(await cards.count()));
+ok("home has 5 calculator cards", (await cards.count()) === 5, String(await cards.count()));
 ok("home section has no inputs", (await page.locator("#calculator input").count()) === 0);
 
 // 3a. Header menu lists both calculators.
 await page.locator("header nav button[aria-haspopup]").click();
 await page.waitForTimeout(400);
-ok("Calculators menu shows 2 links", (await page.locator('header nav a[href*="/calculators/"]').count()) === 2);
+ok("Calculators menu shows 5 links", (await page.locator('header nav a[href*="/calculators/"]').count()) === 5);
 
 // 3b. Planner: move the monthly slider, value updates.
 const setRange = (loc, v) =>
@@ -102,18 +102,39 @@ const res = await page.locator("#results").innerText();
 ok("comparison shows Option A and B", res.includes("Option A") && res.includes("Option B"));
 ok("comparison has PDF button", await page.getByRole("button", { name: "Download PDF report" }).first().isVisible());
 
-// 5. Form validation shows inline errors, then success.
-await page.goto(base + "/en#talk", { waitUntil: "networkidle" });
-await page.locator("#talk button[type=submit]").click();
-const errCount = await page.locator("#talk p.text-risk").count();
-ok("empty form shows 4 inline errors", errCount === 4, String(errCount));
-await page.locator('#talk input[name="name"]').fill("Test Person");
-await page.locator('#talk input[name="mobile"]').fill("9876543210");
-await page.locator('#talk input[name="city"]').fill("Hyderabad");
-await page.locator('#talk input[name="consent"]').check();
-await page.locator("#talk button[type=submit]").click();
-await page.waitForTimeout(1600);
-ok("valid form shows thank-you", await page.locator('#talk [role="status"]').isVisible());
+// 5. Enquiry form, on home and on the contact page: State only, inline errors, then success.
+for (const url of ["/en#talk", "/en/contact"]) {
+  await page.goto(base + url, { waitUntil: "networkidle" });
+  ok(`${url}: no City field, State is a dropdown`, (await page.locator('#talk input[name="city"]').count()) === 0 && (await page.locator('#talk select[name="state"]').count()) === 1);
+  await page.locator("#talk button[type=submit]").click();
+  const errs = await page.locator("#talk p.text-risk").allInnerTexts();
+  ok(`${url}: empty form shows 5 inline errors`, errs.length === 5 && errs.some((e) => /state/i.test(e)), errs.length + ": " + errs.join(" | "));
+  await page.locator('#talk input[name="name"]').fill("Test Person");
+  await page.locator('#talk input[name="mobile"]').fill("9876543210");
+  await page.locator('#talk select[name="state"]').selectOption("Telangana");
+  await page.locator('#talk input[name="interest"][value="sip"]').evaluate((el) => {
+    el.checked = true;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await page.locator('#talk input[name="consent"]').check();
+  await page.locator("#talk button[type=submit]").click();
+  await page.waitForTimeout(1600);
+  ok(`${url}: valid form shows thank-you`, await page.locator('#talk [role="status"]').isVisible());
+}
+await page.goto(base + "/en/contact", { waitUntil: "networkidle" });
+const contactText = await page.locator("main").innerText();
+ok("contact page shows phone and address", contactText.includes("88660 45649") && contactText.includes("Hyderabad"));
+ok("header links to contact", (await page.locator('header a[href="/en/contact"]').count()) > 0);
+
+// 5b. Renamed comparison and no riskometer.
+await page.goto(base + "/en", { waitUntil: "networkidle" });
+ok("home shows new comparison name", (await page.locator("#calculator").innerText()).includes("Traditional Investment (LIC & FD)"));
+await page.goto(base + "/en/calculators/goal-planner", { waitUntil: "networkidle" });
+const goalForm = await page.locator("main").innerText();
+ok("goal form has Wealth creation, no Something else", goalForm.includes("Wealth creation") && !goalForm.includes("Something else"));
+await page.goto(base + "/en/calculators/goal-planner/results", { waitUntil: "networkidle" });
+await page.waitForTimeout(800);
+ok("no riskometer on goal results", !/riskometer/i.test(await page.locator("body").innerText()));
 
 // 6. Every page carries ARN and the disclaimer.
 const body = await page.locator("footer").innerText();
@@ -121,7 +142,7 @@ ok("footer has ARN-327920", body.includes("ARN-327920"));
 ok("footer has EN + HI disclaimer", body.includes("subject to market risks") && body.includes("बाज़ार जोखिमों"));
 
 // 7. No em dashes anywhere visible.
-for (const l of ["en", "hi", "en/calculators/mutual-fund-planner", "hi/calculators/mutual-fund-planner", "en/calculators/mf-vs-traditional", "hi/calculators/mf-vs-traditional", "en/calculators/mutual-fund-planner/results", "hi/calculators/mf-vs-traditional/results"]) {
+for (const l of ["en", "hi", "en/calculators/mutual-fund-planner", "hi/calculators/mutual-fund-planner", "en/calculators/mf-vs-traditional", "hi/calculators/mf-vs-traditional", "en/calculators/mutual-fund-planner/results", "hi/calculators/mf-vs-traditional/results", "en/contact", "hi/contact"]) {
   await page.goto(`${base}/${l}`, { waitUntil: "networkidle" });
   const text = await page.locator("body").innerText();
   ok(`no em/en dashes on /${l}`, !/[—–]/.test(text));
