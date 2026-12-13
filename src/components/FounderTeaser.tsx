@@ -14,7 +14,7 @@ export default function FounderTeaser({ lang }: { lang: Locale }) {
           <div className="bg-brand absolute -inset-3 -z-0 rotate-[-3deg] rounded-[32px] opacity-90" aria-hidden />
           <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-navy">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/team/ashutosh-singh.webp" alt={a.photoAlt} width={1200} height={1200} loading="lazy" className="size-full object-cover object-[50%_20%]" />
+            <img src="/team/ashutosh-singh-office.webp" alt={a.photoAlt} width={960} height={1200} loading="lazy" className="size-full object-cover object-[50%_20%]" />
           </div>
           <div className="absolute -bottom-5 -right-2 rounded-[18px] bg-navy px-5 py-3.5 text-white shadow-[0_24px_50px_-24px_rgb(20_33_61/0.7)] md:-right-6">
             <div className="font-display text-[1.9rem] font-semibold leading-none text-leaf">{a.statNum}</div>

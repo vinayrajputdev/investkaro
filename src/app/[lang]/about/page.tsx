@@ -92,7 +92,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               <div className="relative">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-white/5 ring-1 ring-white/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/team/ashutosh-singh.webp" alt={a.photoAlt} width={1200} height={1200} className="size-full object-cover object-[50%_20%]" />
+                  <img src="/team/ashutosh-singh-office.webp" alt={a.photoAlt} width={960} height={1200} className="size-full object-cover object-[50%_20%]" />
                   <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy/70 to-transparent" />
                 </div>
                 <div className="absolute -bottom-6 right-5 rounded-[18px] bg-white px-5 py-4 text-navy shadow-[0_24px_50px_-24px_rgb(0_0_0/0.6)]">

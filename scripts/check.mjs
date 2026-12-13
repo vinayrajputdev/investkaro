@@ -161,7 +161,7 @@ ok("no riskometer on goal results", !/riskometer/i.test(await page.locator("body
 await page.goto(base + "/en/about", { waitUntil: "load" });
 await page.waitForTimeout(900);
 const aboutTxt = await page.locator("main").innerText();
-ok("about: founder photo, CWM, 50+, no placeholders", (await page.locator('img[src="/team/ashutosh-singh.webp"]').count()) === 1 && aboutTxt.includes("CWM") && aboutTxt.includes("50+") && !/Photo coming soon|Award Title/.test(aboutTxt));
+ok("about: founder photo, CWM, 50+, no placeholders", (await page.locator('img[src="/team/ashutosh-singh-office.webp"]').count()) === 1 && aboutTxt.includes("CWM") && aboutTxt.includes("50+") && !/Photo coming soon|Award Title/.test(aboutTxt));
 ok("about: LIC section with surrender warning", (await page.locator("#policy-check").count()) === 1 && aboutTxt.includes("Surrendering a policy early"));
 await page.goto(base + "/en", { waitUntil: "load" });
 await page.waitForTimeout(900);
