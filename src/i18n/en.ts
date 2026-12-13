@@ -195,6 +195,7 @@ const en = {
       { key: "swp", label: "Retirement income" },
       { key: "review", label: "Portfolio review" },
       { key: "policy", label: "Policy review" },
+      { key: "insurance", label: "Health or term insurance" },
       { key: "kyc", label: "KYC help" },
       { key: "workshop", label: "Workshop" },
       { key: "other", label: "Other" },
@@ -225,6 +226,7 @@ const en = {
     arnLine: "AMFI-registered Mutual Fund Distributor, ARN-327920",
     disclaimer:
       "Mutual Fund investments are subject to market risks, read all scheme related documents carefully.",
+    awareness: "All information on this website is for awareness and education purposes only.",
     calcNote:
       "Calculators are for illustration only. Returns are assumed; past performance may or may not be sustained in future and is not a guarantee.",
     commission: "InvestKaro earns commission from asset management companies on regular plans.",

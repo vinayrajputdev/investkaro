@@ -2,12 +2,12 @@ import {
   ArrowUpRight,
   FacebookLogo,
   InstagramLogo,
-  LinkedinLogo,
   Phone,
   WhatsappLogo,
   YoutubeLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Dict, Locale } from "@/i18n";
+import { SOCIAL } from "@/i18n/site";
 import { CONTACT, getDict } from "@/i18n";
 
 const photoCredits = [
@@ -30,7 +30,7 @@ export default function Footer({ lang, t, nav }: { lang: Locale; t: Dict["footer
         { label: nav.learn, href: `${p}#learn` },
         { label: nav.calculators, href: `${p}#calculator` },
         { label: nav.services, href: `${p}#services` },
-        { label: nav.about, href: `${p}#how` },
+        { label: nav.about, href: `${p}/about` },
         { label: nav.contact, href: `${p}/contact` },
       ],
     },
@@ -64,14 +64,15 @@ export default function Footer({ lang, t, nav }: { lang: Locale; t: Dict["footer
               <p className="mt-5 max-w-[32ch] text-[15px] leading-relaxed text-white/65">{t.about}</p>
               <div className="mt-6 flex gap-2">
                 {[
-                  { I: YoutubeLogo, l: "YouTube" },
-                  { I: InstagramLogo, l: "Instagram" },
-                  { I: FacebookLogo, l: "Facebook" },
-                  { I: LinkedinLogo, l: "LinkedIn" },
-                ].map(({ I, l }) => (
+                  { I: YoutubeLogo, l: "YouTube", h: SOCIAL.youtube },
+                  { I: InstagramLogo, l: "Instagram", h: SOCIAL.instagram },
+                  { I: FacebookLogo, l: "Facebook", h: SOCIAL.facebook },
+                ].map(({ I, l, h }) => (
                   <a
                     key={l}
-                    href="#"
+                    href={h}
+                    target="_blank"
+                    rel="noopener"
                     aria-label={l}
                     className="grid size-11 place-items-center rounded-full bg-white/[0.08] text-white transition-[background-color,color,transform] hover:-translate-y-0.5 hover:bg-leaf hover:text-navy"
                   >
@@ -147,6 +148,7 @@ export default function Footer({ lang, t, nav }: { lang: Locale; t: Dict["footer
             <p lang={lang === "en" ? "hi" : "en"} className="text-[15px] font-semibold text-white">
               {other.disclaimer}
             </p>
+            <p className="text-[14px] font-semibold text-white/85">{t.awareness}</p>
             <p>{t.calcNote}</p>
             <p>{t.commission}</p>
             <p className="text-[12px] text-white/45">

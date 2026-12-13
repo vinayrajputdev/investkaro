@@ -10,6 +10,8 @@ import Workflow from "@/components/Workflow";
 import Testimonials from "@/components/Testimonials";
 import LearnCards from "@/components/LearnCards";
 import CtaEnquiry from "@/components/CtaEnquiry";
+import SocialFeed from "@/components/SocialFeed";
+import TechPartners from "@/components/TechPartners";
 import Footer from "@/components/Footer";
 import Floaters from "@/components/Floaters";
 
@@ -29,7 +31,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <ServicesBento lang={lang} t={d.services} units={d.units} />
         <Workflow lang={lang} t={d.how} talk={d.nav.talk} />
         <LearnCards lang={lang} t={d.learn} />
+        <SocialFeed lang={lang} />
         <Testimonials t={d.voices} />
+        <TechPartners lang={lang} />
         <CtaEnquiry lang={lang} t={d.cta} />
       </main>
       <Footer lang={lang} t={d.footer} nav={d.nav} />

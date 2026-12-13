@@ -4,21 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Bank, CaretDown, ChartLineUp, FacebookLogo, InstagramLogo, LinkedinLogo, List, Phone, Scales, Target, TrendUp, WhatsappLogo, X, YoutubeLogo } from "@phosphor-icons/react";
+import { Bank, CaretDown, ChartLineUp, Coins, ListMagnifyingGlass, ShieldCheck, FacebookLogo, InstagramLogo, List, Phone, Scales, Target, TrendUp, WhatsappLogo, X, YoutubeLogo } from "@phosphor-icons/react";
 import type { Dict, Locale } from "@/i18n";
 import { CONTACT, LANG_COOKIE } from "@/i18n";
 import { calcPagesText } from "@/i18n/calc-pages";
+import { SOCIAL, siteText } from "@/i18n/site";
 import { Magnetic } from "./motion";
 import { CALCS } from "./calc/registry";
 
 const CALC_ICONS = { planner: ChartLineUp, goal: Target, inflation: TrendUp, compare: Scales, fixed: Bank } as const;
+const SERVICE_ICONS = { funds: Coins, shield: ShieldCheck, review: ListMagnifyingGlass } as const;
+type MenuItem = { href: string; label: string; line: string; Icon: typeof ChartLineUp };
 
 export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
   const path = usePathname() ?? `/${lang}`;
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
-  const [calcOpen, setCalcOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   useMotionValueEvent(scrollY, "change", (v) => setSolid(v > 24));
 
   useEffect(() => {
@@ -38,10 +41,18 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
     line: cp[k].line,
     Icon: CALC_ICONS[k],
   }));
-  const links = [
-    { href: `/${lang}#services`, label: t.services },
-    { href: `/${lang}#calculator`, label: t.calculators, menu: true },
-    { href: `/${lang}#how`, label: t.about },
+  const sp = siteText[lang].services;
+  const services = sp.list.map((s) => ({
+    href: `/${lang}/services/${s.slug}`,
+    label: s.name,
+    line: s.menuLine,
+    Icon: SERVICE_ICONS[s.icon],
+  }));
+  type NavLink = { href: string; label: string; menu?: MenuItem[]; section?: string };
+  const links: NavLink[] = [
+    { href: `/${lang}#services`, label: sp.menu, menu: services, section: "/services/" },
+    { href: `/${lang}#calculator`, label: t.calculators, menu: calcs, section: "/calculators/" },
+    { href: `/${lang}/about`, label: t.about },
     { href: `/${lang}#learn`, label: t.learn },
     { href: `/${lang}/contact`, label: t.contact },
   ];
@@ -82,7 +93,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
         <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Main">
           {links.map((l) =>
             l.menu ? (
-              <CalcMenu key={l.href} label={l.label} items={calcs} className={linkCls} solid={solid} active={path.includes("/calculators/")} />
+              <CalcMenu key={l.href} label={l.label} items={l.menu} className={linkCls} solid={solid} active={!!l.section && path.includes(l.section)} />
             ) : (
             <a
               key={l.href}
@@ -140,7 +151,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
             </div>
             <nav className="mt-8 flex flex-col" aria-label="Mobile">
               {[...links, { href: `/${lang}#talk`, label: t.talk }].map((l, i) =>
-                "menu" in l && l.menu ? (
+                l.menu ? (
                   <motion.div
                     key={l.href}
                     initial={{ opacity: 0, y: 24 }}
@@ -149,18 +160,18 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
                   >
                     <button
                       type="button"
-                      aria-expanded={calcOpen}
-                      aria-controls="mobile-calcs"
-                      onClick={() => setCalcOpen((v) => !v)}
+                      aria-expanded={openMenu === l.href}
+                      aria-controls={`mobile-menu-${i}`}
+                      onClick={() => setOpenMenu((o) => (o === l.href ? null : l.href))}
                       className="flex w-full items-center justify-between py-2 text-left font-display text-[26px] font-semibold tracking-tight"
                     >
                       {l.label}
-                      <CaretDown size={20} weight="bold" className={`transition-transform duration-300 ${calcOpen ? "rotate-180" : ""}`} />
+                      <CaretDown size={20} weight="bold" className={`transition-transform duration-300 ${openMenu === l.href ? "rotate-180" : ""}`} />
                     </button>
                     <AnimatePresence initial={false}>
-                      {calcOpen && (
+                      {openMenu === l.href && (
                         <motion.div
-                          id="mobile-calcs"
+                          id={`mobile-menu-${i}`}
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
@@ -168,7 +179,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
                           className="overflow-hidden"
                         >
                           <div className="flex flex-col pb-2 pl-4">
-                            {calcs.map((c) => (
+                            {l.menu.map((c) => (
                               <Link
                                 key={c.href}
                                 href={c.href}
@@ -226,15 +237,13 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
                 </span>
                 <span className="text-base">WhatsApp</span>
               </a>
-              {/* CONFIRM WITH CLIENT: social profile URLs (same placeholders as the footer). */}
               <div className="mt-1.5 flex gap-2.5">
                 {[
-                  { I: YoutubeLogo, l: "YouTube" },
-                  { I: InstagramLogo, l: "Instagram" },
-                  { I: FacebookLogo, l: "Facebook" },
-                  { I: LinkedinLogo, l: "LinkedIn" },
-                ].map(({ I, l }) => (
-                  <a key={l} href="#" aria-label={l} className="grid size-11 place-items-center rounded-full bg-navy text-white">
+                  { I: YoutubeLogo, l: "YouTube", h: SOCIAL.youtube },
+                  { I: InstagramLogo, l: "Instagram", h: SOCIAL.instagram },
+                  { I: FacebookLogo, l: "Facebook", h: SOCIAL.facebook },
+                ].map(({ I, l, h }) => (
+                  <a key={l} href={h} target="_blank" rel="noopener" aria-label={l} className="grid size-11 place-items-center rounded-full bg-navy text-white">
                     <I size={20} weight="fill" />
                   </a>
                 ))}
@@ -255,7 +264,7 @@ function CalcMenu({
   active,
 }: {
   label: string;
-  items: { href: string; label: string; line: string; Icon: typeof ChartLineUp }[];
+  items: MenuItem[];
   className: string;
   solid: boolean;
   active: boolean;

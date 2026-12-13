@@ -10,8 +10,9 @@ const en = {
   waNote: "Send a message any time",
   waOpen: "Open chat",
   office: "Office",
-  // CONFIRM WITH CLIENT: full office address (brief open item 2). City only until then.
-  address: ["Hyderabad, Telangana", "India"],
+  // Office address shared by InvestKaro, 13 Dec. Google Business link awaited.
+  address: ["Cinema Road, Rampur Pratappur Factory", "Pratappur, Uttar Pradesh 274703"],
+  map: "Open in Google Maps",
   serving: "We serve families across India, on call and online.",
   arn: "AMFI-registered Mutual Fund Distributor",
 };
@@ -27,7 +28,8 @@ const hi: ContactText = {
   waNote: "कभी भी संदेश भेजिए",
   waOpen: "चैट खोलें",
   office: "ऑफिस",
-  address: ["हैदराबाद, तेलंगाना", "भारत"],
+  address: ["सिनेमा रोड, रामपुर प्रतापपुर फ़ैक्ट्री", "प्रतापपुर, उत्तर प्रदेश 274703"],
+  map: "Google Maps में खोलें",
   serving: "हम पूरे भारत के परिवारों की मदद करते हैं, कॉल और ऑनलाइन।",
   arn: "AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर",
 };

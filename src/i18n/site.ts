@@ -1,0 +1,342 @@
+// Copy for the service pages, the About page, technology partners and the
+// social feeds (client feedback 13 Dec). Brief L-06: all visible strings here.
+
+type Item = { key: string; name: string; tag?: string; line: string; points: string[] };
+type Service = { slug: string; icon: "funds" | "shield" | "review"; name: string; menuLine: string; title: string; sub: string; items: Item[]; calc?: { label: string; href: string } };
+
+const en = {
+  services: {
+    menu: "Our Services",
+    enquire: "Enquire about this",
+    talkTitle: "Have a question about this?",
+    calcLink: "Try the calculator",
+    included: "What we help with",
+    list: [
+      {
+        slug: "mutual-funds",
+        icon: "funds",
+        name: "Mutual Fund",
+        menuLine: "SIP, SWP, STP and SIF (New)",
+        title: "Mutual Funds",
+        sub: "Four ways to invest in mutual funds, explained in plain words. We help you choose what fits your goal and your comfort with risk.",
+        items: [
+          {
+            key: "sip",
+            name: "SIP",
+            line: "Systematic Investment Plan: a fixed amount goes into a fund every month.",
+            points: ["Start with a small monthly amount", "Buying every month averages out market ups and downs", "Increase the amount as your income grows (step-up SIP)"],
+          },
+          {
+            key: "swp",
+            name: "SWP",
+            line: "Systematic Withdrawal Plan: a regular payout from money already invested in a fund.",
+            points: ["A monthly income, for example after retirement", "The money not yet withdrawn stays invested", "You choose the amount and how often"],
+          },
+          {
+            key: "stp",
+            name: "STP",
+            line: "Systematic Transfer Plan: money moves in steps from one fund to another in the same fund house.",
+            points: ["Park a lump sum in a lower-risk fund first", "Move a fixed amount into an equity fund every month", "Avoids putting everything in at one market level"],
+          },
+          {
+            key: "sif",
+            name: "SIF",
+            tag: "New",
+            line: "Specialised Investment Fund: a new SEBI category that sits between mutual funds and PMS.",
+            points: ["More flexible strategies than a regular mutual fund", "Minimum investment of ₹10 lakh", "Meant for investors who understand higher risk"],
+          },
+        ],
+        calc: { label: "Mutual Fund Planner", href: "/calculators/mutual-fund-planner" },
+      },
+      {
+        slug: "insurance",
+        icon: "shield",
+        name: "Insurance Consultant",
+        menuLine: "Health Insurance & Term Insurance",
+        title: "Insurance Consultant",
+        sub: "Protection comes before investing. We help your family understand and compare health and term insurance, in Hindi or English.",
+        items: [
+          {
+            key: "health",
+            name: "Health Insurance",
+            line: "Covers hospital bills, so one illness does not empty your savings.",
+            points: ["Family floater or individual cover", "Waiting periods and room-rent limits explained", "Help at the time of a claim"],
+          },
+          {
+            key: "term",
+            name: "Term Insurance",
+            line: "Pure life cover: your family receives the sum assured if something happens to you during the term.",
+            points: ["Large cover for a low yearly premium", "How much cover your family needs", "Riders and claim settlement explained"],
+          },
+        ],
+      },
+      {
+        slug: "portfolio-review",
+        icon: "review",
+        name: "Portfolio Review",
+        menuLine: "LIC plan review, other investment review",
+        title: "Portfolio Review",
+        sub: "Bring what you already have. We go through it with you, line by line, and show where it stands against your goals.",
+        items: [
+          {
+            key: "policy",
+            name: "LIC Plan Review",
+            line: "Your existing LIC or traditional plan, placed beside the same money in a mutual fund.",
+            points: ["Uses your own Benefit Illustration", "Shows the real yearly return of the plan", "No pressure to surrender or switch"],
+          },
+          {
+            key: "review",
+            name: "Other Investment Review",
+            line: "Mutual funds, FDs, PPF and more, looked at together as one portfolio.",
+            points: ["Too many funds or overlapping funds", "Risk that does not match your goal", "A simpler plan you can follow"],
+          },
+        ],
+        calc: { label: "Mutual Fund vs Traditional Investment (LIC & FD)", href: "/calculators/mf-vs-traditional" },
+      },
+    ] as Service[],
+  },
+
+  about: {
+    meta: "About InvestKaro and founder Ashutosh Singh, AMFI-registered Mutual Fund Distributor, ARN-327920.",
+    title: "About InvestKaro",
+    tagline: "One decision today can secure your family's tomorrow.",
+    storyTag: "Our story",
+    storyTitle: "Mutual funds, made simple for Indian families",
+    story: [
+      "InvestKaro was started by Ashutosh Singh with one aim: to help ordinary families understand mutual funds before they invest a single rupee.",
+      "Most people meet investing through a product pitch. We start with a conversation instead, in Hindi or English, about your goals, your timeline and how much ups and downs you can live with.",
+      "Today we help families across India with SIPs, monthly income plans, insurance and reviews of the investments they already hold.",
+    ],
+    visionTitle: "Our vision",
+    vision: "An India where every family invests with understanding, not fear, and plans for its goals with confidence.",
+    missionTitle: "Our mission",
+    mission: "To explain money in simple words, show the risks honestly and stay with our investors for the long term.",
+    values: ["Simple words", "Honest about risk", "Long-term relationships"],
+    milestonesTitle: "Milestones",
+    sample: "Sample content. InvestKaro to confirm the details.",
+    milestones: [
+      { year: "20XX", title: "InvestKaro begins", line: "Ashutosh Singh starts helping families with mutual fund basics." },
+      { year: "20XX", title: "AMFI registration", line: "Registered as a Mutual Fund Distributor, ARN-327920." },
+      { year: "20XX", title: "First awareness workshop", line: "Investor awareness sessions for families and communities." },
+      { year: "20XX", title: "Online in Hindi and English", line: "This website, with calculators and reports in both languages." },
+    ],
+    founderTag: "Founder",
+    founderName: "Ashutosh Singh",
+    founderRole: "Founder, InvestKaro · AMFI-registered Mutual Fund Distributor",
+    founderSpecial: "Specialist in Mutual Funds: SIP, SWP & SIF",
+    founderBio:
+      "Ashutosh works with families to plan for education, a home and retirement, and explains every product in plain words before anyone invests. He serves investors across India.",
+    photoSoon: "Photo coming soon",
+    expertiseTitle: "Areas of expertise",
+    expertise: ["Goal-based investment planning", "Risk profiling and financial assessment", "Portfolio review and rebalancing", "Financial education and awareness"],
+    awardsTitle: "Achievements & awards",
+    awards: [
+      { title: "Award title", by: "Awarding body", year: "20XX" },
+      { title: "Recognition title", by: "Fund house or association", year: "20XX" },
+      { title: "Achievement", by: "Details to be shared", year: "20XX" },
+    ],
+  },
+
+  partners: {
+    title: "Our technology partners",
+    sub: "Your investments are handled on trusted platforms.",
+    prudentLine: "Open your investment account on FundzBazar, Prudent's investment platform.",
+    prudentCta: "Open account",
+    assetLine: "A mutual fund investment platform we use to serve our investors.",
+    assetCta: "Visit website",
+  },
+
+  social: {
+    title: "Watch, learn and follow",
+    sub: "Short videos and updates from InvestKaro. New posts appear here on their own.",
+    yt: "Latest on YouTube",
+    ytEmpty: "Our first videos are on the way. Subscribe so you do not miss them.",
+    subscribe: "Subscribe",
+    watch: "Watch on YouTube",
+    insta: "Reels on Instagram",
+    instaEmpty: "Short reels on SIPs, saving and family money. Follow us to see every new one.",
+    follow: "Follow",
+    fb: "On Facebook",
+    fbLoad: "Show Facebook posts",
+    fbNote: "Loads content from Facebook, which may set its own cookies.",
+    fbOpen: "Open our Facebook page",
+  },
+};
+export type SiteText = typeof en;
+
+const hi: SiteText = {
+  services: {
+    menu: "हमारी सेवाएँ",
+    enquire: "इसके बारे में पूछें",
+    talkTitle: "इस बारे में कोई सवाल है?",
+    calcLink: "कैलकुलेटर देखें",
+    included: "हम किसमें मदद करते हैं",
+    list: [
+      {
+        slug: "mutual-funds",
+        icon: "funds",
+        name: "म्यूचुअल फंड",
+        menuLine: "SIP, SWP, STP और SIF (नया)",
+        title: "म्यूचुअल फंड",
+        sub: "म्यूचुअल फंड में निवेश के चार तरीके, आसान शब्दों में। आपके लक्ष्य और जोखिम सहने की क्षमता के हिसाब से सही तरीका चुनने में हम मदद करते हैं।",
+        items: [
+          {
+            key: "sip",
+            name: "SIP",
+            line: "सिस्टमैटिक इन्वेस्टमेंट प्लान: हर महीने एक तय रकम फंड में जाती है।",
+            points: ["छोटी मासिक रकम से शुरुआत", "हर महीने खरीदने से बाज़ार का उतार-चढ़ाव औसत हो जाता है", "आमदनी बढ़ने पर रकम बढ़ाइए (स्टेप-अप SIP)"],
+          },
+          {
+            key: "swp",
+            name: "SWP",
+            line: "सिस्टमैटिक विदड्रॉल प्लान: फंड में लगे पैसे से नियमित भुगतान।",
+            points: ["हर महीने की आमदनी, जैसे रिटायरमेंट के बाद", "जो पैसा नहीं निकला वह निवेशित रहता है", "रकम और अंतराल आप तय करते हैं"],
+          },
+          {
+            key: "stp",
+            name: "STP",
+            line: "सिस्टमैटिक ट्रांसफ़र प्लान: एक ही फंड हाउस में एक फंड से दूसरे फंड में पैसा किस्तों में जाता है।",
+            points: ["एकमुश्त रकम पहले कम जोखिम वाले फंड में", "हर महीने तय रकम इक्विटी फंड में", "सारा पैसा एक ही बाज़ार स्तर पर नहीं लगता"],
+          },
+          {
+            key: "sif",
+            name: "SIF",
+            tag: "नया",
+            line: "स्पेशलाइज़्ड इन्वेस्टमेंट फंड: SEBI की नई श्रेणी, म्यूचुअल फंड और PMS के बीच।",
+            points: ["आम म्यूचुअल फंड से ज़्यादा लचीली रणनीतियाँ", "न्यूनतम निवेश ₹10 लाख", "ज़्यादा जोखिम समझने वाले निवेशकों के लिए"],
+          },
+        ],
+        calc: { label: "म्यूचुअल फंड प्लानर", href: "/calculators/mutual-fund-planner" },
+      },
+      {
+        slug: "insurance",
+        icon: "shield",
+        name: "इंश्योरेंस सलाह",
+        menuLine: "हेल्थ इंश्योरेंस और टर्म इंश्योरेंस",
+        title: "इंश्योरेंस सलाह",
+        sub: "निवेश से पहले सुरक्षा। हेल्थ और टर्म इंश्योरेंस को समझने और तुलना करने में हम आपके परिवार की मदद करते हैं, हिंदी या English में।",
+        items: [
+          {
+            key: "health",
+            name: "हेल्थ इंश्योरेंस",
+            line: "अस्पताल का ख़र्च कवर करता है, ताकि एक बीमारी आपकी बचत ख़त्म न करे।",
+            points: ["फ़ैमिली फ़्लोटर या अलग-अलग कवर", "वेटिंग पीरियड और रूम-रेंट लिमिट की समझ", "क्लेम के समय मदद"],
+          },
+          {
+            key: "term",
+            name: "टर्म इंश्योरेंस",
+            line: "सिर्फ़ जीवन बीमा: अवधि के दौरान आपको कुछ होने पर परिवार को बीमा राशि मिलती है।",
+            points: ["कम सालाना प्रीमियम में बड़ा कवर", "परिवार को कितना कवर चाहिए", "राइडर और क्लेम सेटलमेंट की समझ"],
+          },
+        ],
+      },
+      {
+        slug: "portfolio-review",
+        icon: "review",
+        name: "पोर्टफ़ोलियो समीक्षा",
+        menuLine: "LIC प्लान समीक्षा, बाकी निवेश की समीक्षा",
+        title: "पोर्टफ़ोलियो समीक्षा",
+        sub: "जो निवेश आपके पास है, वही लेकर आइए। हम साथ बैठकर एक-एक लाइन देखते हैं और बताते हैं कि वह आपके लक्ष्यों के हिसाब से कहाँ खड़ा है।",
+        items: [
+          {
+            key: "policy",
+            name: "LIC प्लान समीक्षा",
+            line: "आपका मौजूदा LIC या पारंपरिक प्लान, और वही पैसा म्यूचुअल फंड में, आमने-सामने।",
+            points: ["आपके अपने Benefit Illustration से", "प्लान का असली सालाना रिटर्न", "सरेंडर या बदलने का कोई दबाव नहीं"],
+          },
+          {
+            key: "review",
+            name: "बाकी निवेश की समीक्षा",
+            line: "म्यूचुअल फंड, FD, PPF और बाकी सब, एक पोर्टफ़ोलियो के रूप में।",
+            points: ["बहुत ज़्यादा या एक जैसे फंड", "लक्ष्य से मेल न खाता जोखिम", "एक आसान प्लान जिस पर चल सकें"],
+          },
+        ],
+        calc: { label: "म्यूचुअल फंड बनाम पारंपरिक निवेश (LIC और FD)", href: "/calculators/mf-vs-traditional" },
+      },
+    ] as Service[],
+  },
+
+  about: {
+    meta: "InvestKaro और संस्थापक आशुतोष सिंह के बारे में। AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर, ARN-327920.",
+    title: "InvestKaro के बारे में",
+    tagline: "आज का एक फ़ैसला आपके परिवार का कल सुरक्षित कर सकता है।",
+    storyTag: "हमारी कहानी",
+    storyTitle: "भारतीय परिवारों के लिए आसान म्यूचुअल फंड",
+    story: [
+      "InvestKaro की शुरुआत आशुतोष सिंह ने एक मक़सद से की: आम परिवार एक भी रुपया लगाने से पहले म्यूचुअल फंड को समझ सकें।",
+      "ज़्यादातर लोग निवेश से किसी प्रोडक्ट की बिक्री के ज़रिए मिलते हैं। हम बातचीत से शुरू करते हैं, हिंदी या English में, आपके लक्ष्य, समय और उतार-चढ़ाव सहने की क्षमता के बारे में।",
+      "आज हम पूरे भारत के परिवारों की SIP, मासिक आमदनी, इंश्योरेंस और मौजूदा निवेश की समीक्षा में मदद करते हैं।",
+    ],
+    visionTitle: "हमारा विज़न",
+    vision: "ऐसा भारत जहाँ हर परिवार डर से नहीं, समझ से निवेश करे और अपने लक्ष्यों की योजना भरोसे से बनाए।",
+    missionTitle: "हमारा मिशन",
+    mission: "पैसे की बात आसान शब्दों में समझाना, जोखिम ईमानदारी से बताना और लंबे समय तक निवेशकों के साथ रहना।",
+    values: ["आसान शब्द", "जोखिम पर ईमानदारी", "लंबा रिश्ता"],
+    milestonesTitle: "उपलब्धियों का सफ़र",
+    sample: "नमूना जानकारी। InvestKaro विवरण की पुष्टि करेगा।",
+    milestones: [
+      { year: "20XX", title: "InvestKaro की शुरुआत", line: "आशुतोष सिंह ने परिवारों को म्यूचुअल फंड की बुनियादी समझ देना शुरू किया।" },
+      { year: "20XX", title: "AMFI पंजीकरण", line: "म्यूचुअल फंड डिस्ट्रीब्यूटर के रूप में पंजीकृत, ARN-327920." },
+      { year: "20XX", title: "पहली जागरूकता कार्यशाला", line: "परिवारों और समुदायों के लिए निवेशक जागरूकता सत्र।" },
+      { year: "20XX", title: "हिंदी और English में ऑनलाइन", line: "यह वेबसाइट, दोनों भाषाओं में कैलकुलेटर और रिपोर्ट के साथ।" },
+    ],
+    founderTag: "संस्थापक",
+    founderName: "आशुतोष सिंह",
+    founderRole: "संस्थापक, InvestKaro · AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर",
+    founderSpecial: "म्यूचुअल फंड विशेषज्ञ: SIP, SWP और SIF",
+    founderBio:
+      "आशुतोष परिवारों के साथ पढ़ाई, घर और रिटायरमेंट की योजना बनाते हैं, और निवेश से पहले हर प्रोडक्ट आसान शब्दों में समझाते हैं। वे पूरे भारत के निवेशकों की सेवा करते हैं।",
+    photoSoon: "फ़ोटो जल्द",
+    expertiseTitle: "विशेषज्ञता",
+    expertise: ["लक्ष्य आधारित निवेश योजना", "रिस्क प्रोफ़ाइलिंग और वित्तीय आकलन", "पोर्टफ़ोलियो समीक्षा और रीबैलेंसिंग", "वित्तीय शिक्षा और जागरूकता"],
+    awardsTitle: "उपलब्धियाँ और सम्मान",
+    awards: [
+      { title: "सम्मान का नाम", by: "देने वाली संस्था", year: "20XX" },
+      { title: "पहचान का नाम", by: "फंड हाउस या संस्था", year: "20XX" },
+      { title: "उपलब्धि", by: "विवरण जल्द", year: "20XX" },
+    ],
+  },
+
+  partners: {
+    title: "हमारे टेक्नोलॉजी पार्टनर",
+    sub: "आपका निवेश भरोसेमंद प्लेटफ़ॉर्म पर होता है।",
+    prudentLine: "Prudent के निवेश प्लेटफ़ॉर्म FundzBazar पर अपना निवेश खाता खोलिए।",
+    prudentCta: "खाता खोलें",
+    assetLine: "म्यूचुअल फंड निवेश प्लेटफ़ॉर्म, जिससे हम अपने निवेशकों की सेवा करते हैं।",
+    assetCta: "वेबसाइट देखें",
+  },
+
+  social: {
+    title: "देखिए, सीखिए और जुड़िए",
+    sub: "InvestKaro के छोटे वीडियो और अपडेट। नई पोस्ट यहाँ अपने आप दिखती हैं।",
+    yt: "YouTube पर नया",
+    ytEmpty: "हमारे पहले वीडियो जल्द आ रहे हैं। सब्सक्राइब कीजिए ताकि कोई छूटे नहीं।",
+    subscribe: "सब्सक्राइब करें",
+    watch: "YouTube पर देखें",
+    insta: "Instagram पर रील्स",
+    instaEmpty: "SIP, बचत और परिवार के पैसे पर छोटी रील्स। हर नई रील देखने के लिए फ़ॉलो कीजिए।",
+    follow: "फ़ॉलो करें",
+    fb: "Facebook पर",
+    fbLoad: "Facebook पोस्ट दिखाएँ",
+    fbNote: "यह Facebook से सामग्री लोड करता है, जो अपनी कुकीज़ रख सकता है।",
+    fbOpen: "हमारा Facebook पेज खोलें",
+  },
+};
+
+export const siteText = { en, hi };
+
+// Official links shared by InvestKaro (13 Dec).
+export const SOCIAL = {
+  youtubeChannel: "UC4BrjPw0HXVBhqG_7Jv74GQ",
+  youtube: "https://www.youtube.com/channel/UC4BrjPw0HXVBhqG_7Jv74GQ",
+  youtubeSub: "https://www.youtube.com/channel/UC4BrjPw0HXVBhqG_7Jv74GQ?sub_confirmation=1",
+  instagram: "https://www.instagram.com/investkaro327920/",
+  instagramHandle: "@investkaro327920",
+  facebook: "https://www.facebook.com/investkaro327920/",
+};
+
+export const PARTNERS = {
+  // FundzBazar (Prudent) account opening link, customised for InvestKaro.
+  fundzbazar: "https://www.fundzbazar.com/customisedlinkregistration/7c7723/2364252a74252a74252d67212f612a7c77232d6721246c3c",
+  assetplus: "https://www.assetplus.in/",
+};

@@ -29,7 +29,16 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const cards = [
     { I: Phone, tone: "bg-leaf text-navy", title: c.call, main: CONTACT.phone, note: c.callNote, href: CONTACT.phoneHref },
     { I: WhatsappLogo, tone: "bg-[#25D366] text-white", title: c.wa, main: c.waOpen, note: c.waNote, href: `https://wa.me/${CONTACT.whatsapp}`, ext: true },
-    { I: MapPin, tone: "bg-sky text-white", title: c.office, main: c.address[0], note: c.address[1] },
+    {
+      I: MapPin,
+      tone: "bg-sky text-white",
+      title: c.office,
+      main: c.address[0],
+      note: `${c.address[1]} · ${c.map}`,
+      // Google Business link awaited; a Maps search for the address until then.
+      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Cinema Road, Rampur Pratappur Factory, Pratappur, Uttar Pradesh 274703")}`,
+      ext: true,
+    },
   ];
 
   return (
