@@ -157,6 +157,19 @@ await page.goto(base + "/en/calculators/goal-planner/results", { waitUntil: "loa
 await page.waitForTimeout(800);
 ok("no riskometer on goal results", !/riskometer/i.test(await page.locator("body").innerText()));
 
+// 5c. Founder content (client copy, 13 Dec).
+await page.goto(base + "/en/about", { waitUntil: "load" });
+await page.waitForTimeout(900);
+const aboutTxt = await page.locator("main").innerText();
+ok("about: founder photo, CWM, 50+, no placeholders", (await page.locator('img[src="/team/ashutosh-singh.webp"]').count()) === 1 && aboutTxt.includes("CWM") && aboutTxt.includes("50+") && !/Photo coming soon|Award Title/.test(aboutTxt));
+ok("about: LIC section with surrender warning", (await page.locator("#policy-check").count()) === 1 && aboutTxt.includes("Surrendering a policy early"));
+await page.goto(base + "/en", { waitUntil: "load" });
+await page.waitForTimeout(900);
+ok("home: founder block links to about", (await page.locator('#founder a[href="/en/about"]').count()) === 1);
+await page.goto(base + "/en/services/portfolio-review", { waitUntil: "load" });
+await page.waitForTimeout(900);
+ok("portfolio review: LIC section", (await page.locator("#policy-check").count()) === 1);
+
 // 6. Every page carries ARN and the disclaimer.
 const body = await page.locator("footer").innerText();
 ok("footer has ARN-327920", body.includes("ARN-327920"));

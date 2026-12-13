@@ -7,6 +7,7 @@ import { siteText } from "@/i18n/site";
 import Header from "@/components/Header";
 import PageHero from "@/components/PageHero";
 import TechPartners from "@/components/TechPartners";
+import PolicyCheck from "@/components/PolicyCheck";
 import CtaEnquiry from "@/components/CtaEnquiry";
 import Footer from "@/components/Footer";
 import Floaters from "@/components/Floaters";
@@ -125,6 +126,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
             })}
           </div>
         </div>
+        {s.slug === "portfolio-review" && <PolicyCheck lang={lang} />}
         <TechPartners lang={lang} />
       </main>
 

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Binoculars, CheckCircle, Compass, Medal, Quotes, Trophy } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
+import { ArrowRight, Binoculars, Certificate, ChalkboardTeacher, CheckCircle, Compass, Coins, GraduationCap, Handshake, IdentificationBadge, Quotes, ShieldCheck, Signpost, Target, ArrowsClockwise, Rocket } from "@phosphor-icons/react/dist/ssr";
 import { getDict, hasLocale } from "@/i18n";
 import { siteText } from "@/i18n/site";
 import Header from "@/components/Header";
 import PageHero from "@/components/PageHero";
 import TechPartners from "@/components/TechPartners";
+import PolicyCheck from "@/components/PolicyCheck";
 import CtaEnquiry from "@/components/CtaEnquiry";
 import Footer from "@/components/Footer";
 import Floaters from "@/components/Floaters";
@@ -32,6 +34,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   if (!hasLocale(lang)) notFound();
   const d = getDict(lang);
   const a = siteText[lang].about;
+  const CRED_ICONS = [GraduationCap, Certificate, IdentificationBadge];
+  const HELP_ICONS = [Coins, Target, ShieldCheck, ArrowsClockwise];
+  const WAY_ICONS = [ChalkboardTeacher, Signpost, CheckCircle, Handshake];
 
   return (
     <>
@@ -78,6 +83,150 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </div>
         </section>
 
+        {/* Founder (client copy and photo, 13 Dec) */}
+        <section id="founder" className="grain relative isolate overflow-hidden bg-navy py-16 text-white md:py-24" aria-labelledby="founder-title">
+          <div aria-hidden className="bg-grid-dark absolute inset-0 -z-10" />
+          <div aria-hidden className="absolute -left-32 bottom-0 -z-10 size-[480px] rounded-full bg-leaf/20 blur-[130px]" />
+          <div className="mx-auto grid max-w-[1180px] items-start gap-10 px-5 md:px-10 lg:grid-cols-[minmax(0,430px)_1fr] lg:gap-16">
+            <Reveal className="pb-6 lg:sticky lg:top-28 lg:pb-0">
+              <div className="relative">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-white/5 ring-1 ring-white/10">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/team/ashutosh-singh.webp" alt={a.photoAlt} width={1200} height={1200} className="size-full object-cover object-[50%_20%]" />
+                  <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy/70 to-transparent" />
+                </div>
+                <div className="absolute -bottom-6 right-5 rounded-[18px] bg-white px-5 py-4 text-navy shadow-[0_24px_50px_-24px_rgb(0_0_0/0.6)]">
+                  <div className="font-display text-[2.2rem] font-semibold leading-none tracking-[-0.03em] text-forest">{a.statNum}</div>
+                  <div className="mt-1 max-w-[19ch] text-[13.5px] leading-snug text-navy/70">{a.statLabel}</div>
+                </div>
+              </div>
+              <ul className="mt-12 hidden gap-2.5 lg:grid">
+                {a.creds.map((c, i) => {
+                  const I = CRED_ICONS[i % CRED_ICONS.length];
+                  return (
+                    <li key={c} className="flex items-center gap-3 rounded-[16px] bg-white/[0.06] p-3.5 text-[15px] font-semibold ring-1 ring-white/10">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand text-navy">
+                        <I size={22} weight="duotone" />
+                      </span>
+                      {c}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <span className="text-[13px] font-semibold uppercase tracking-wide text-leaf">{a.founderTag}</span>
+              <h2 id="founder-title" className="font-display mt-2 text-[2.4rem] font-semibold leading-tight tracking-[-0.03em] md:text-[3.2rem]">{a.founderName}</h2>
+              <p className="mt-1 text-[16.5px] text-white/65">{a.founderRole}</p>
+              <ul className="mt-5 grid gap-2.5 lg:hidden">
+                {a.creds.map((c, i) => {
+                  const I = CRED_ICONS[i % CRED_ICONS.length];
+                  return (
+                    <li key={c} className="flex items-center gap-3 rounded-[16px] bg-white/[0.06] p-3.5 text-[15px] font-semibold ring-1 ring-white/10">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand text-navy">
+                        <I size={22} weight="duotone" />
+                      </span>
+                      {c}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-5 max-w-[46ch] text-[19px] font-medium italic leading-snug text-leaf md:text-[21px]">{a.founderHeadline}</p>
+              <div className="mt-6 grid max-w-[64ch] gap-4 text-[17px] leading-relaxed text-white/80">
+                {a.intro.map((t) => (
+                  <p key={t}>{t}</p>
+                ))}
+              </div>
+
+              <h3 className="font-display mt-10 text-[1.5rem] font-semibold">{a.helpTitle}</h3>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {a.help.map((h, i) => {
+                  const I = HELP_ICONS[i % HELP_ICONS.length];
+                  return (
+                    <li key={h.t} className="rounded-[18px] bg-white/[0.06] p-5 ring-1 ring-white/10">
+                      <I size={28} weight="duotone" className="text-leaf" />
+                      <div className="mt-3 text-[16.5px] font-semibold">{h.t}</div>
+                      <div className="mt-1 text-[15px] leading-relaxed text-white/70">{h.b}</div>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href={`/${lang}/contact`}
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-amber px-6 text-[15px] font-semibold text-navy transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+                >
+                  {a.ctaTalk}
+                  <ArrowRight size={16} weight="bold" />
+                </Link>
+                <Link
+                  href={`/${lang}/calculators/mf-vs-traditional`}
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-white/10 px-6 text-[15px] font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/15"
+                >
+                  {a.ctaCompare}
+                  <ArrowRight size={16} weight="bold" />
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <PolicyCheck lang={lang} />
+
+        {/* Young earners and approach */}
+        <section className="bg-wash py-16 md:py-24">
+          <div className="mx-auto grid max-w-[1180px] gap-6 px-5 md:px-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+            <Reveal>
+              <div className="bg-brand relative h-full overflow-hidden rounded-[24px] p-7 text-navy md:p-10">
+                <div aria-hidden className="absolute -right-16 -top-16 size-56 rounded-full bg-white/20 blur-2xl" />
+                <Rocket size={40} weight="duotone" className="relative" />
+                <h2 className="font-display relative mt-5 text-balance text-[1.8rem] font-semibold leading-tight tracking-[-0.02em] md:text-[2.1rem]">{a.youngTitle}</h2>
+                <p className="relative mt-4 text-[17px] leading-relaxed text-navy/85">{a.young}</p>
+                <ul className="relative mt-6 flex flex-wrap gap-2">
+                  {a.youngTags.map((y) => (
+                    <li key={y} className="rounded-full bg-white/70 px-3.5 py-1.5 text-[14px] font-semibold">
+                      {y}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <div className="h-full rounded-[24px] border border-line bg-white p-7 md:p-10">
+                <h2 className="font-display text-[1.8rem] font-semibold tracking-[-0.02em] text-navy md:text-[2.1rem]">{a.approachTitle}</h2>
+                <ul className="mt-6 grid gap-5 sm:grid-cols-2">
+                  {a.approach.map((w, i) => {
+                    const I = WAY_ICONS[i % WAY_ICONS.length];
+                    return (
+                      <li key={w.t} className="flex items-start gap-3.5">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-moss text-forest">
+                          <I size={22} weight="duotone" />
+                        </span>
+                        <span>
+                          <span className="block text-[16.5px] font-semibold text-navy">{w.t}</span>
+                          <span className="mt-0.5 block text-[15px] leading-relaxed text-navy/65">{w.b}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Founder's quote */}
+        <section className="bg-white py-16 md:py-20">
+          <Reveal className="mx-auto max-w-[860px] px-5 text-center md:px-10">
+            <Quotes size={44} weight="fill" className="mx-auto text-leaf" />
+            <p className="font-display mt-4 text-[2.1rem] font-semibold leading-tight tracking-[-0.025em] text-navy md:text-[3rem]">{a.quote}</p>
+            <p className="mx-auto mt-4 max-w-[52ch] text-[18px] leading-relaxed text-navy/70 md:text-[20px]">{a.quoteLine}</p>
+            <p className="mt-5 text-[15px] font-semibold text-forest">{a.founderName} · ARN-327920</p>
+          </Reveal>
+        </section>
+
         {/* Vision and mission */}
         <section className="bg-wash py-16 md:py-24">
           <div className="mx-auto grid max-w-[1180px] gap-5 px-5 md:grid-cols-2 md:px-10">
@@ -117,55 +266,6 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                 </Reveal>
               ))}
             </ol>
-          </div>
-        </section>
-
-        {/* Founder */}
-        <section className="grain relative isolate overflow-hidden bg-navy py-16 text-white md:py-24">
-          <div aria-hidden className="bg-grid-dark absolute inset-0 -z-10" />
-          <div aria-hidden className="absolute -left-32 bottom-0 -z-10 size-[480px] rounded-full bg-leaf/20 blur-[130px]" />
-          <div className="mx-auto grid max-w-[1180px] items-start gap-10 px-5 md:px-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-16">
-            <Reveal>
-              {/* PLACEHOLDER: replace with Ashutosh Singh's photo when InvestKaro shares it. */}
-              <div className="bg-brand relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[28px]">
-                <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-navy/40 to-transparent" />
-                <span className="font-display text-[7rem] font-semibold tracking-[-0.04em] text-white/95">AS</span>
-                <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-4 py-1.5 text-[13px] font-semibold text-navy">{a.photoSoon}</span>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <span className="text-[13px] font-semibold uppercase tracking-wide text-leaf">{a.founderTag}</span>
-              <h2 className="font-display mt-2 text-[2.4rem] font-semibold leading-tight tracking-[-0.03em] md:text-[3.2rem]">{a.founderName}</h2>
-              <p className="mt-2 text-[16.5px] text-white/70">{a.founderRole}</p>
-              <p className="mt-4 inline-flex rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold text-white ring-1 ring-white/15">{a.founderSpecial}</p>
-              <p className="mt-6 max-w-[62ch] text-[17.5px] leading-relaxed text-white/80">{a.founderBio}</p>
-
-              <h3 className="font-display mt-10 text-[1.35rem] font-semibold">{a.expertiseTitle}</h3>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {a.expertise.map((x) => (
-                  <li key={x} className="flex items-start gap-2.5 rounded-[16px] bg-white/[0.06] p-4 text-[15.5px] ring-1 ring-white/10">
-                    <CheckCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-leaf" />
-                    {x}
-                  </li>
-                ))}
-              </ul>
-
-              <h3 className="font-display mt-10 text-[1.35rem] font-semibold">{a.awardsTitle}</h3>
-              <p className="mt-2 inline-flex rounded-full border border-dashed border-amber/80 px-3.5 py-1 text-[12.5px] font-semibold text-amber">{a.sample}</p>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-                {a.awards.map((w, i) => {
-                  const I = i === 0 ? Trophy : Medal;
-                  return (
-                    <li key={w.title} className="rounded-[18px] bg-white p-5 text-navy">
-                      <I size={30} weight="duotone" className="text-amber" />
-                      <div className="mt-3 text-[16px] font-semibold leading-snug">{w.title}</div>
-                      <div className="mt-1 text-[13.5px] text-navy/60">{w.by}</div>
-                      <div className="mt-2 text-[13px] font-semibold text-forest">{w.year}</div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Reveal>
           </div>
         </section>
 

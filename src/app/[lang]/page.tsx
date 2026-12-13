@@ -12,6 +12,7 @@ import LearnCards from "@/components/LearnCards";
 import CtaEnquiry from "@/components/CtaEnquiry";
 import SocialFeed from "@/components/SocialFeed";
 import TechPartners from "@/components/TechPartners";
+import FounderTeaser from "@/components/FounderTeaser";
 import Footer from "@/components/Footer";
 import Floaters from "@/components/Floaters";
 
@@ -30,6 +31,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <CalcHub lang={lang} />
         <ServicesBento lang={lang} t={d.services} units={d.units} />
         <Workflow lang={lang} t={d.how} talk={d.nav.talk} />
+        <FounderTeaser lang={lang} />
         <LearnCards lang={lang} t={d.learn} />
         <SocialFeed lang={lang} />
         <Testimonials t={d.voices} />
