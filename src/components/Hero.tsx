@@ -3,7 +3,6 @@
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import {
-  ArrowRight,
   Bell,
   BookOpenText,
   Calculator,
@@ -59,8 +58,8 @@ export default function Hero({ lang, t, units }: { lang: Locale; t: Dict["hero"]
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-[rgb(14_24_46/0.7)] to-transparent" />
       <div aria-hidden className="absolute -bottom-40 right-0 -z-10 size-[560px] rounded-full bg-leaf/25 blur-[130px]" />
 
-      <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-6 px-6 pt-28 md:px-10 sm:gap-12 sm:pt-32 lg:grid-cols-[1.08fr_1fr] lg:gap-8 lg:pt-40">
-        <motion.div style={{ y: copyY, opacity: copyO }} className="pb-4 text-center lg:self-center lg:pb-28 lg:text-left">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-4 px-6 pt-28 md:px-10 sm:gap-12 sm:pt-32 lg:grid-cols-[1.08fr_1fr] lg:gap-8 lg:pt-40">
+        <motion.div style={{ y: copyY, opacity: copyO }} className="text-center sm:pb-4 lg:self-center lg:pb-28 lg:text-left">
           <motion.h1
             id="hero-title"
             initial={init}
@@ -87,20 +86,9 @@ export default function Hero({ lang, t, units }: { lang: Locale; t: Dict["hero"]
             <Magnetic className="flex w-full sm:inline-flex sm:w-auto">
               <a
                 href={`/${lang}/calculators/mutual-fund-planner`}
-                className="group inline-flex h-[52px] w-full items-center justify-center gap-3 sm:w-auto sm:justify-start rounded-full bg-amber pl-6 pr-1.5 font-semibold text-navy shadow-[0_14px_30px_-14px_rgb(20_33_61/0.55)] transition-transform active:scale-[0.97]"
+                className="inline-flex h-[52px] w-full items-center justify-center rounded-full bg-amber px-8 font-semibold text-navy shadow-[0_14px_30px_-14px_rgb(20_33_61/0.55)] transition-transform active:scale-[0.97] sm:w-auto"
               >
                 {t.calc}
-                <span className="grid size-10 place-items-center rounded-full bg-navy text-white transition-transform duration-300 group-hover:translate-x-0.5">
-                  <ArrowRight size={18} weight="bold" />
-                </span>
-              </a>
-            </Magnetic>
-            <Magnetic strength={0.18} className="flex w-full sm:inline-flex sm:w-auto">
-              <a
-                href={`/${lang}#learn`}
-                className="inline-flex h-[52px] w-full items-center justify-center rounded-full sm:w-auto bg-white/10 px-6 font-semibold text-white ring-1 ring-white/35 backdrop-blur-md transition-colors hover:bg-white hover:text-navy active:scale-[0.97]"
-              >
-                {t.learn}
               </a>
             </Magnetic>
           </motion.div>
@@ -205,7 +193,7 @@ function PhoneScene({
   const quickIcons = [Calculator, Target, Scales, BookOpenText];
 
   return (
-    <div className="relative mx-auto h-[560px] w-full max-w-[520px] sm:h-[600px] lg:ml-auto lg:mr-0 lg:h-full lg:min-h-[600px] lg:translate-x-10 xl:translate-x-16">
+    <div className="relative mx-auto h-[520px] w-full max-w-[520px] sm:h-[600px] lg:ml-auto lg:mr-0 lg:h-full lg:min-h-[600px] lg:translate-x-10 xl:translate-x-16">
       {/* Phone, cropped by the bottom of the hero like the reference. */}
       <Drift sx={sx} sy={sy} depth={-10} delay={0.2} reduce={reduce} className="absolute -bottom-10 left-1/2 w-[300px] -translate-x-1/2 sm:w-[320px]">
         <div className="rounded-[46px] bg-navy p-[10px] shadow-[0_50px_100px_-40px_rgb(10_30_60/0.7)]">
@@ -276,7 +264,7 @@ function PhoneScene({
       </Drift>
 
       {/* Floating: SIP confirmation */}
-      <Drift sx={sx} sy={sy} depth={26} delay={0.55} reduce={reduce} className="absolute -left-3 bottom-[6px] z-10 sm:-left-10 sm:bottom-[96px] lg:-left-16">
+      <Drift sx={sx} sy={sy} depth={26} delay={0.55} reduce={reduce} className="absolute -left-3 bottom-[200px] z-10 sm:-left-10 sm:bottom-[96px] lg:-left-16">
         <div className="flex items-center gap-2 rounded-[14px] bg-white p-2 pr-3 shadow-[0_24px_50px_-24px_rgb(10_30_60/0.55)] sm:gap-3 sm:rounded-[16px] sm:p-3.5 sm:pr-5">
           <span className="grid size-7 place-items-center rounded-full bg-moss text-forest sm:size-10">
             <CheckCircle weight="fill" className="size-4 sm:size-[22px]" />
