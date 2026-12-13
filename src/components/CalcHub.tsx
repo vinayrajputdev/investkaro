@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Bank, ChartLineUp, CheckCircle, FilePdf, Gift, Scales, Target, Translate, TrendUp } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, Bank, ChartLineUp, CheckCircle, Scales, Target, TrendUp } from "@phosphor-icons/react/dist/ssr";
 import type { Locale } from "@/i18n";
 import { calcPagesText } from "@/i18n/calc-pages";
 import { Reveal } from "./motion";
@@ -31,19 +31,6 @@ export default function CalcHub({ lang }: { lang: Locale }) {
 
       <div className="mx-auto max-w-[1240px] px-6 md:px-10">
         <SectionHead title={p.hub.title} sub={p.hub.sub} tone="dark" />
-
-        <Reveal className="mt-8 flex flex-wrap justify-center gap-2.5">
-          {[
-            { I: Gift, l: p.hub.free },
-            { I: FilePdf, l: p.hub.report },
-            { I: Translate, l: p.hub.langs },
-          ].map(({ I, l }) => (
-            <span key={l} className="inline-flex h-9 items-center gap-2 rounded-full bg-white/10 px-4 text-[13.5px] font-medium text-white ring-1 ring-white/15">
-              <I size={17} weight="duotone" className="text-leaf" />
-              {l}
-            </span>
-          ))}
-        </Reveal>
 
         <div className="mt-12 grid gap-6 md:mt-14 lg:grid-cols-2 lg:gap-8">
           {cards.map(({ key, t, Icon, img, pos, Preview }, i) => (

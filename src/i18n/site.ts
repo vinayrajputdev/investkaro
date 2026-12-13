@@ -189,17 +189,8 @@ const en = {
     play: "Play video",
     more: "More videos",
     insta: "Latest on Instagram",
-    instaSample: "Sample posts for now. Our latest Instagram posts will show here.",
+    instaLine: "Tips on SIPs, saving and family money. Follow us so you never miss a post.",
     follow: "Follow",
-    // SAMPLE tiles until INSTAGRAM_ACCESS_TOKEN is set (lib/social.ts).
-    samplePosts: [
-      { tag: "SIP", text: "Start with ₹500 a month. Grow it every year." },
-      { tag: "Tip", text: "Saving alone loses to rising prices." },
-      { tag: "Goal", text: "Plan your child's education early." },
-      { tag: "Myth", text: "You do not need lakhs to start investing." },
-      { tag: "Risk", text: "Markets fall and recover. Stay invested." },
-      { tag: "Tax", text: "Know the tax before you take money out." },
-    ],
   },
 };
 export type SiteText = typeof en;
@@ -389,16 +380,8 @@ const hi: SiteText = {
     play: "वीडियो चलाएँ",
     more: "और वीडियो",
     insta: "Instagram पर नया",
-    instaSample: "अभी ये नमूना पोस्ट हैं। हमारी नई Instagram पोस्ट यहाँ दिखेंगी।",
+    instaLine: "SIP, बचत और परिवार के पैसे पर टिप्स। फ़ॉलो कीजिए ताकि कोई पोस्ट न छूटे।",
     follow: "फ़ॉलो करें",
-    samplePosts: [
-      { tag: "SIP", text: "₹500 महीने से शुरू करें। हर साल बढ़ाएँ।" },
-      { tag: "टिप", text: "सिर्फ़ बचत, बढ़ती महंगाई से हार जाती है।" },
-      { tag: "लक्ष्य", text: "बच्चे की पढ़ाई की योजना जल्दी बनाएँ।" },
-      { tag: "भ्रम", text: "निवेश शुरू करने के लिए लाखों नहीं चाहिए।" },
-      { tag: "जोखिम", text: "बाज़ार गिरते हैं और संभलते हैं। निवेशित रहें।" },
-      { tag: "टैक्स", text: "पैसा निकालने से पहले टैक्स जान लें।" },
-    ],
   },
 };
 

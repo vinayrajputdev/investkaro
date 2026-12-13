@@ -4,16 +4,6 @@ import { SOCIAL, siteText } from "@/i18n/site";
 import { latestPosts, latestVideos } from "@/lib/social";
 import YtPlayer from "./YtPlayer";
 
-// Sample Instagram tiles take turns on these brand backgrounds.
-const TILE = [
-  "bg-navy text-white",
-  "bg-brand text-navy",
-  "bg-[#e8f1fb] text-navy",
-  "bg-forest text-white",
-  "bg-amber text-navy",
-  "bg-navy text-white",
-];
-
 /** YouTube and Instagram, refreshed hourly (lib/social.ts). Facebook is linked from the footer. */
 export default async function SocialFeed({ lang }: { lang: Locale }) {
   const t = siteText[lang].social;
@@ -21,7 +11,7 @@ export default async function SocialFeed({ lang }: { lang: Locale }) {
   const sampleVideo = videos.length === 0;
   const lead = videos[0] ?? { id: SOCIAL.youtubeSample.id, title: SOCIAL.youtubeSample.title, published: "" };
   const rest = videos.slice(1, 4);
-  const samplePosts = posts.length === 0;
+  const hasPosts = posts.length > 0;
   const date = (iso: string) => (iso ? new Date(iso).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
 
   return (
@@ -34,9 +24,9 @@ export default async function SocialFeed({ lang }: { lang: Locale }) {
           <p className="mt-4 text-[17px] text-navy/65 md:text-[19px]">{t.sub}</p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          {/* YouTube */}
-          <div className="flex flex-col rounded-[24px] border border-line bg-white p-5 md:p-8">
+        <div className="mt-12 grid gap-6">
+          {/* YouTube, centred */}
+          <div className="mx-auto flex w-full max-w-[920px] flex-col rounded-[24px] border border-line bg-white p-5 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="grid size-11 place-items-center rounded-[12px] bg-[#FF0000] text-white">
@@ -80,7 +70,7 @@ export default async function SocialFeed({ lang }: { lang: Locale }) {
             )}
           </div>
 
-          {/* Instagram */}
+          {/* Instagram, one full-width row */}
           <div className="flex flex-col rounded-[24px] border border-line bg-white p-5 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -98,47 +88,28 @@ export default async function SocialFeed({ lang }: { lang: Locale }) {
               </a>
             </div>
 
-            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {samplePosts
-                ? t.samplePosts.map((p, i) => (
-                    <li key={p.text}>
-                      <a
-                        href={SOCIAL.instagram}
-                        target="_blank"
-                        rel="noopener"
-                        className={`group relative flex aspect-square flex-col justify-between overflow-hidden rounded-[14px] p-3.5 ${TILE[i % TILE.length]}`}
-                      >
-                        <span className="w-fit rounded-full bg-current/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide">{p.tag}</span>
-                        <span className="font-display text-[14px] font-semibold leading-snug sm:text-[15px]">{p.text}</span>
-                        <span className="flex items-center gap-1.5 text-[11px] font-semibold opacity-75">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src="/brand/mark.svg" alt="" className="size-4" />
-                          InvestKaro
+            {hasPosts ? (
+              <ul className="mt-6 grid grid-cols-3 gap-3 lg:grid-cols-6">
+                {posts.map((p) => (
+                  <li key={p.id}>
+                    <a href={p.permalink} target="_blank" rel="noopener" className="group relative block aspect-square overflow-hidden rounded-[14px] bg-navy">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.thumb} alt={p.caption} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
+                      {p.video && (
+                        <span className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-navy">
+                          <Play size={14} weight="fill" />
                         </span>
-                        <span className="absolute inset-0 grid place-items-center bg-navy/0 opacity-0 transition-[opacity,background-color] group-hover:bg-navy/45 group-hover:opacity-100">
-                          <InstagramLogo size={30} weight="bold" className="text-white" />
-                        </span>
-                      </a>
-                    </li>
-                  ))
-                : posts.map((p) => (
-                    <li key={p.id}>
-                      <a href={p.permalink} target="_blank" rel="noopener" className="group relative block aspect-square overflow-hidden rounded-[14px] bg-navy">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={p.thumb} alt={p.caption} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
-                        {p.video && (
-                          <span className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-navy">
-                            <Play size={14} weight="fill" />
-                          </span>
-                        )}
-                        <span className="absolute inset-0 grid place-items-center bg-navy/0 opacity-0 transition-[opacity,background-color] group-hover:bg-navy/45 group-hover:opacity-100">
-                          <InstagramLogo size={30} weight="bold" className="text-white" />
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-            </ul>
-            {samplePosts && <p className="mt-4 text-[14px] text-navy/55">{t.instaSample}</p>}
+                      )}
+                      <span className="absolute inset-0 grid place-items-center bg-navy/0 opacity-0 transition-[opacity,background-color] group-hover:bg-navy/45 group-hover:opacity-100">
+                        <InstagramLogo size={30} weight="bold" className="text-white" />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 text-[16px] text-navy/65">{t.instaLine}</p>
+            )}
           </div>
         </div>
       </div>

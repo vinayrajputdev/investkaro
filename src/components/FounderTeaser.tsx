@@ -11,8 +11,7 @@ export default function FounderTeaser({ lang }: { lang: Locale }) {
     <section id="founder" className="bg-white py-20 md:py-28" aria-labelledby="founder-teaser-title">
       <div className="mx-auto grid max-w-[1180px] items-center gap-10 px-5 md:grid-cols-[minmax(0,380px)_1fr] md:px-10 lg:gap-16">
         <Reveal className="relative mx-auto w-full max-w-[380px]">
-          <div className="bg-brand absolute -inset-3 -z-0 rotate-[-3deg] rounded-[32px] opacity-90" aria-hidden />
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-navy">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-navy shadow-[0_30px_60px_-30px_rgb(20_33_61/0.45)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/team/ashutosh-singh-office.webp" alt={a.photoAlt} width={960} height={1200} loading="lazy" className="size-full object-cover object-[50%_20%]" />
           </div>

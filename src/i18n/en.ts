@@ -16,7 +16,6 @@ const en = {
     talk: "Talk to us",
     contact: "Contact Us",
     callUs: "Call us",
-    sahiHai: "Mutual Funds Sahi Hai, an AMFI investor awareness initiative",
     menu: "Menu",
     close: "Close",
     langLabel: "Switch language",

@@ -90,19 +90,6 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
           />
         </Link>
 
-        {/* AMFI's investor campaign mark, linked to its official website (client feedback 13 Dec). */}
-        <a
-          href="https://www.mutualfundssahihai.com/"
-          target="_blank"
-          rel="noopener"
-          aria-label={t.sahiHai}
-          title={t.sahiHai}
-          className={`grid size-10 shrink-0 place-items-center rounded-[10px] bg-white p-1 transition-[transform,box-shadow] hover:-translate-y-0.5 md:size-11 ${solid ? "ring-1 ring-line" : ""}`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/mfsh-mark.png" alt="Mutual Funds Sahi Hai" width={180} height={180} className="size-full" />
-        </a>
-
         <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Main">
           {links.map((l) =>
             l.menu ? (
@@ -126,7 +113,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
             aria-label={`${t.callUs} ${CONTACT.phone}`}
             className={`tabular hidden items-center gap-2 whitespace-nowrap rounded-full px-2 text-[15px] font-semibold transition-colors xl:inline-flex ${solid ? "text-navy hover:text-forest" : "text-white hover:text-leaf"}`}
           >
-            <span className={`grid size-8 place-items-center rounded-full ${solid ? "bg-forest/10 text-forest" : "bg-white/15 text-leaf"}`}>
+            <span className={`grid size-8 place-items-center rounded-full bg-amber text-navy`}>
               <Phone size={16} weight="fill" />
             </span>
             {CONTACT.phone}
@@ -134,7 +121,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
           <a
             href={CONTACT.phoneHref}
             aria-label={`${t.callUs} ${CONTACT.phone}`}
-            className={`grid size-10 place-items-center rounded-full xl:hidden ${solid ? "bg-forest/10 text-forest" : "bg-white/15 text-leaf"}`}
+            className={`grid size-10 place-items-center rounded-full xl:hidden bg-amber text-navy`}
           >
             <Phone size={18} weight="fill" />
           </a>
@@ -143,7 +130,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
             <a
               href={contactHref}
               aria-current={path.endsWith("/contact") ? "page" : undefined}
-              className="inline-flex h-12 items-center whitespace-nowrap rounded-full bg-forest px-6 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgb(15_122_82/0.75)] transition-transform active:scale-[0.97]"
+              className="inline-flex h-12 items-center whitespace-nowrap rounded-full bg-amber px-6 text-[15px] font-semibold text-navy shadow-[0_10px_24px_-12px_rgb(244_168_29/0.9)] transition-transform active:scale-[0.97]"
             >
               {t.contact}
             </a>

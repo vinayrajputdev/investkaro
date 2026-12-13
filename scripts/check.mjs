@@ -142,7 +142,7 @@ ok("contact page shows phone and address", contactText.includes("88660 45649") &
 ok("header links to contact", (await page.locator('header a[href="/en/contact"]').count()) > 0);
 const headTxt = await page.locator("header").innerText();
 ok("header: Contact Us, About Us, Blogs, no Talk to us", /Contact Us/.test(headTxt) && /About Us/.test(headTxt) && /Blogs/.test(headTxt) && !/Talk to us/i.test(headTxt));
-ok("header: Sahi Hai mark and phone", (await page.locator('header a[href="https://www.mutualfundssahihai.com/"]').count()) === 1 && (await page.locator('header a[href^="tel:"]').count()) >= 1);
+ok("header: phone, no Sahi Hai mark", (await page.locator('header a[href="https://www.mutualfundssahihai.com/"]').count()) === 0 && (await page.locator('header a[href^="tel:"]').count()) >= 1);
 ok("contact page has Google map and address text", (await page.locator('main iframe[src*="maps.google.com"]').count()) === 1 && (await page.locator("main address").innerText()).includes("Pratappur"));
 
 // 5b. Renamed comparison and no riskometer.
