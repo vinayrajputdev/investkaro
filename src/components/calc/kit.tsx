@@ -186,7 +186,7 @@ export function Field({
   children,
 }: {
   label: string;
-  sub?: string;
+  sub?: ReactNode;
   value: number;
   onChange: (v: number) => void;
   min: number;

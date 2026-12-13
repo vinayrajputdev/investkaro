@@ -161,8 +161,10 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
     />
   );
 
-  const qk =
-    S.freq === "daily"
+  const once = S.freq === "single";
+  const qk = once
+    ? [100000, 250000, 500000, 1000000, 2500000]
+    : S.freq === "daily"
       ? [50, 100, 200, 500]
       : S.freq === "monthly"
         ? [1000, 2500, 5000, 10000, 25000]
@@ -222,7 +224,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
     S.swp === "match"
       ? t.talk.howMatch
       : S.swp === "custom"
-        ? t.talk.howCustom(Math.round(S.ppt), Math.round(S.swpWait), sr(mf.perWd), S.swpFreq === "monthly", L.swpYears(S))
+        ? t.talk.howCustom(Math.round(L.pptOf(S)), Math.round(S.swpWait), sr(mf.perWd), S.swpFreq === "monthly", L.swpYears(S))
         : t.talk.howNone;
   const talk = [
     t.talk.p1(T, sr(lic.paid), sr(lic.got), pct(lic.irr)),
@@ -241,7 +243,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
     [cv.plan, S.plan || cv.notNamed],
     [cv.premium, `${inr(S.prem)} / ${t.freqs[S.freq][0]}`],
     [cv.annual, inr(L.annualPremium(S))],
-    [cv.ppt, yw(Math.round(S.ppt))],
+    [cv.ppt, S.freq === "single" ? t.freqs.single[0] : yw(Math.round(L.pptOf(S)))],
   ];
   if (S.wait > 0) cover.push([cv.wait, yw(Math.round(S.wait))]);
   if (payN > 0) cover.push([cv.yearly, inr(S.yr)], [cv.payYears, yw(payN)]);
@@ -394,9 +396,11 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
       <Step n={2} title={t.s2} hint={t.s2h}>
         <Tiles items={L.FREQS.map((f) => ({ id: f.id, t: t.freqs[f.id][0], d: t.freqs[f.id][1] }))} value={S.freq} onPick={(id) => set({ freq: id })} min={120} />
         <div className="mt-3 grid gap-3 md:grid-cols-2 md:items-start">
-          {field("prem", t.prem, t.premSub(inr(L.annualPremium(S))), 50, 2000000, 50, "money", qk)}
-          {field("ppt", t.ppt, "", 1, 40, 1, "yr", [5, 10, 12, 15, 20])}
-          {field("wait", t.wait, t.waitSub, 0, 40, 1, "yr", [0, 3, 5, 8, 10])}
+          {once
+            ? field("prem", t.premOnceLabel, t.premOnce, 1000, 100000000, 1000, "money", qk)
+            : field("prem", t.prem, t.premSub(inr(L.annualPremium(S))), 50, 2000000, 50, "money", qk)}
+          {!once && field("ppt", t.ppt, "", 1, 40, 1, "yr", [5, 10, 12, 15, 20])}
+          {field("wait", once ? t.waitOnce : t.wait, t.waitSub, 0, 40, 1, "yr", [0, 3, 5, 8, 10])}
           <Check label={t.gst} sub={t.gstSub} checked={S.gst} onChange={(v) => set({ gst: v })} />
         </div>
       </Step>
@@ -472,7 +476,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
               {t.A} · {S.plan || t.pol}
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <Stat k={t.cPaid} v={sr(lic.paid)} s={t.cPaidSub(yw(Math.round(S.ppt)), S.gst)} tone="a" />
+              <Stat k={t.cPaid} v={sr(lic.paid)} s={t.cPaidSub(yw(Math.round(L.pptOf(S))), S.gst)} tone="a" />
               <Stat k={t.cGot} v={sr(lic.got)} s={t.cGotSub} tone="a" />
               <Stat k={t.cIrr} v={pct(lic.irr)} s={S.docIrr > 0 ? t.cIrrDoc(S.docIrr) : t.cIrrOwn} tone="a" />
               <Stat k={t.cReal} v={sr(lic.real)} s={t.cRealSub(S.infl)} tone="a" />
@@ -483,7 +487,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
               {t.B} · {t.mf}
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <Stat k={t.cPaid} v={sr(lic.paid + mf.extra)} s={t.cPaidSub(yw(Math.round(S.ppt)), S.gst)} tone="b" />
+              <Stat k={t.cPaid} v={sr(lic.paid + mf.extra)} s={t.cPaidSub(yw(Math.round(L.pptOf(S))), S.gst)} tone="b" />
               <Stat k={t.cMfGot} v={sr(mf.total)} s={t.cMfGotSub} tone="b" />
               <Stat k={t.cMfIrr} v={pct(mf.irr)} s={t.cMfIrrSub(S.ret)} tone="b" />
               <Stat k={t.cReal} v={sr(mf.real)} s={t.cRealSub(S.infl)} tone="b" />
@@ -502,7 +506,7 @@ export default function PolicyCompare({ lang, page }: { lang: Locale; page: "for
         )}
 
         {S.swp === "custom" && L.swpYears(S) > 0 && (
-          <Panel title={t.planTitle} sub={t.planTxt(Math.round(S.ppt), Math.round(S.swpWait), perM, L.swpStartYear(S) + 1, L.swpEndYear(S))} tone="moss">
+          <Panel title={t.planTitle} sub={t.planTxt(Math.round(L.pptOf(S)), Math.round(S.swpWait), perM, L.swpStartYear(S) + 1, L.swpEndYear(S))} tone="moss">
             <StatGrid>
               <Stat k={t.each(perM, S.ret)} v={sr(aLo)} s={S.swpAuto ? t.eachAuto : t.eachSet} tone="b" />
               <Stat k={t.each(perM, S.retHi)} v={sr(aHi)} s={t.eachHi} tone="b" />

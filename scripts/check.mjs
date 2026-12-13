@@ -140,11 +140,15 @@ await page.waitForTimeout(900);
 const contactText = await page.locator("main").innerText();
 ok("contact page shows phone and address", contactText.includes("88660 45649") && contactText.includes("Pratappur"));
 ok("header links to contact", (await page.locator('header a[href="/en/contact"]').count()) > 0);
+const headTxt = await page.locator("header").innerText();
+ok("header: Contact Us, About Us, Blogs, no Talk to us", /Contact Us/.test(headTxt) && /About Us/.test(headTxt) && /Blogs/.test(headTxt) && !/Talk to us/i.test(headTxt));
+ok("header: Sahi Hai mark and phone", (await page.locator('header a[href="https://www.mutualfundssahihai.com/"]').count()) === 1 && (await page.locator('header a[href^="tel:"]').count()) >= 1);
+ok("contact page has Google map and address text", (await page.locator('main iframe[src*="maps.google.com"]').count()) === 1 && (await page.locator("main address").innerText()).includes("Pratappur"));
 
 // 5b. Renamed comparison and no riskometer.
 await page.goto(base + "/en", { waitUntil: "load" });
 await page.waitForTimeout(900);
-ok("home shows new comparison name", (await page.locator("#calculator").innerText()).includes("Traditional Investment (LIC & FD)"));
+ok("home shows new comparison name", (await page.locator("#calculator").innerText()).includes("Mutual Fund vs LIC"));
 await page.goto(base + "/en/calculators/goal-planner", { waitUntil: "load" });
 await page.waitForTimeout(900);
 const goalForm = await page.locator("main").innerText();

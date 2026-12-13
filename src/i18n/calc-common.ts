@@ -11,20 +11,20 @@ const en = {
   amfi: "AMFI-registered Mutual Fund Distributor",
   std: "Mutual Fund investments are subject to market risks, read all scheme related documents carefully.",
   inputs: "Your inputs",
-  results: "Your results",
+  results: "Your Results",
   shareMsg: (title: string, url: string) => `I worked out my plan on InvestKaro's ${title}: ${url}`,
   other: "Try the other calculator",
   see: "See my results",
   seeNote: "Free. Your numbers stay in this browser.",
   edit: "Change my inputs",
-  resultsTitle: "Your results",
+  resultsTitle: "Your Results",
   // PDF download dialog (brief F-04, F-05, F-06)
-  dlTitle: "Download your PDF report",
+  dlTitle: "Download Your PDF Report",
   dlSub: "Choose the language. Add a name if you are making it for someone.",
   prepared: "Prepared for",
   optional: "(optional)",
   preparedPh: "For example, Ramesh Kumar",
-  reportLang: "Report language",
+  reportLang: "Report Language",
   langEn: "English",
   langHi: "हिंदी",
   langBoth: "Both",
@@ -40,7 +40,7 @@ const en = {
   close: "Close",
   time: "Time",
   // Shared report blocks (brief F-03 items 6, 8)
-  nextTitle: "Next steps",
+  nextTitle: "Next Steps",
   nextItems: [
     "Talk to InvestKaro about this plan. A call or a WhatsApp message is enough.",
     "Complete your KYC and choose funds that fit this plan and your comfort with risk.",
@@ -49,7 +49,7 @@ const en = {
   qrWa: "Chat with InvestKaro on WhatsApp",
   qrWeb: "Open this report online",
   waMsg: "Hi InvestKaro, I would like to discuss my calculator report.",
-  riskTitle: "Risk note",
+  riskTitle: "Risk Note",
   callWa: "Call or WhatsApp",
 };
 export type CommonText = typeof en;

@@ -3,7 +3,7 @@
 // this file is where InvestKaro changes them. Visitors can still override any
 // rate in the calculator itself.
 
-export type Sourced = { value: number; source: string; asOf: string; confirm?: boolean };
+export type Sourced = { value: number; source: string; asOf: string; confirm?: boolean; href?: string };
 
 /** Mutual fund assumptions (brief appendix B). */
 export const MF = {
@@ -44,7 +44,8 @@ export const RATES = {
   fd: { value: 6.5, source: "Typical large-bank 5-year FD, general public", asOf: "2026-12-01", confirm: true },
   rd: { value: 6.5, source: "Typical large-bank 5-year RD, general public", asOf: "2026-12-01", confirm: true },
   savings: { value: 2.5, source: "Typical large-bank savings account", asOf: "2026-12-01", confirm: true },
-  gold: { value: 8, source: "Assumption for illustration; gold has no fixed rate", asOf: "2026-12-01", confirm: true },
+  // Gold return reference chosen by InvestKaro (client feedback 13 Dec).
+  gold: { value: 8, source: "indiagraphs.com (gold returns); gold has no fixed rate", asOf: "2026-12-01", confirm: true, href: "https://www.indiagraphs.com/" },
 } satisfies Record<string, Sourced>;
 
 /** FD and RD interest compounds quarterly (brief appendix A; configurable). */

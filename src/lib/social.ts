@@ -4,7 +4,7 @@
 import { cacheLife } from "next/cache";
 
 export type Video = { id: string; title: string; published: string };
-export type Reel = { id: string; permalink: string; thumb: string; caption: string };
+export type Post = { id: string; permalink: string; thumb: string; caption: string; video: boolean };
 
 const unescape = (s: string) =>
   s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
@@ -31,26 +31,31 @@ export async function latestVideos(channelId: string, max = 6): Promise<Video[]>
 }
 
 /**
- * Latest reels from the Instagram account. Instagram has no public feed, so
+ * Latest posts from the Instagram account. Instagram has no public feed, so
  * this needs a long-lived Instagram API access token from InvestKaro's
  * professional account, set as INSTAGRAM_ACCESS_TOKEN on the server. Without
- * it the section shows a "Follow" card instead.
+ * it the section shows sample tiles instead.
  */
-export async function latestReels(max = 4): Promise<Reel[]> {
+export async function latestPosts(max = 6): Promise<Post[]> {
   "use cache";
   cacheLife("hours");
   const token = process.env.INSTAGRAM_ACCESS_TOKEN;
   if (!token) return [];
   try {
-    const fields = "id,media_type,media_product_type,thumbnail_url,media_url,permalink,caption";
-    const r = await fetch(`https://graph.instagram.com/me/media?fields=${fields}&limit=30&access_token=${encodeURIComponent(token)}`);
+    const fields = "id,media_type,thumbnail_url,media_url,permalink,caption";
+    const r = await fetch(`https://graph.instagram.com/me/media?fields=${fields}&limit=${max}&access_token=${encodeURIComponent(token)}`);
     if (!r.ok) return [];
     const j = (await r.json()) as {
-      data?: { id: string; media_type: string; media_product_type?: string; thumbnail_url?: string; media_url?: string; permalink: string; caption?: string }[];
+      data?: { id: string; media_type: string; thumbnail_url?: string; media_url?: string; permalink: string; caption?: string }[];
     };
     return (j.data ?? [])
-      .filter((m) => m.media_type === "VIDEO" || m.media_product_type === "REELS")
-      .map((m) => ({ id: m.id, permalink: m.permalink, thumb: m.thumbnail_url ?? m.media_url ?? "", caption: (m.caption ?? "").split("\n")[0] }))
+      .map((m) => ({
+        id: m.id,
+        permalink: m.permalink,
+        video: m.media_type === "VIDEO",
+        thumb: (m.media_type === "VIDEO" ? m.thumbnail_url : m.media_url) ?? "",
+        caption: (m.caption ?? "").split("\n")[0],
+      }))
       .filter((m) => m.thumb)
       .slice(0, max);
   } catch {

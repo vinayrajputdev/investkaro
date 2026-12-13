@@ -9,19 +9,21 @@ const en = {
   },
   nav: {
     home: "Home",
-    learn: "Learn",
+    learn: "Blogs",
     calculators: "Calculators",
     services: "Services",
-    about: "About",
+    about: "About Us",
     talk: "Talk to us",
-    contact: "Contact",
+    contact: "Contact Us",
+    callUs: "Call us",
+    sahiHai: "Mutual Funds Sahi Hai, an AMFI investor awareness initiative",
     menu: "Menu",
     close: "Close",
     langLabel: "Switch language",
   },
   hero: {
     tag: "AMFI-registered Mutual Fund Distributor",
-    title: "Invest wisely, in simple words.",
+    title: "Invest Wisely, in Simple Words.",
     sub: "Mutual fund basics in Hindi and English, honest about risk, so your family can plan with confidence.",
     calc: "Calculate my SIP",
     learn: "Start learning",
@@ -46,16 +48,16 @@ const en = {
     },
   },
     funds: {
-    title: "Schemes from India's leading fund houses",
+    title: "Schemes from India's Top Fund Houses",
   },
   why: {
     tag: "Why mutual funds",
-    title: "Four simple ideas behind every plan",
+    title: "Four Simple Ideas Behind Every Plan",
     items: [
       { key: "inflation", name: "Inflation", line: "Prices rise every year, so money kept idle buys less over time." },
       { key: "compounding", name: "Compounding", line: "Growth starts earning growth. Time does most of the work." },
-      { key: "discipline", name: "Discipline", line: "A fixed SIP every month, through good markets and bad." },
-      { key: "diversification", name: "Diversification", line: "One fund holds many companies, so no single one decides your future." },
+      { key: "discipline", name: "Regular Investing", line: "A fixed SIP every month, through good markets and bad." },
+      { key: "diversification", name: "Spreading Your Risk", line: "One fund holds many companies, so no single one decides your future." },
     ],
     v: {
       today: "₹1 lakh today",
@@ -70,15 +72,15 @@ const en = {
   },
   services: {
     tag: "Services",
-    title: "Guidance for every stage of your money",
+    title: "Help for Every Stage of Life",
     all: "All services",
     enquire: "Enquire",
     items: [
       { key: "sip", name: "Start a SIP", line: "Begin with an amount that fits your month, in a fund category that fits your goal." },
-      { key: "goal", name: "Goal planning", line: "Education, a home, retirement. A written plan for each goal." },
-      { key: "swp", name: "Monthly income", line: "A steady payout from a lump sum, through a systematic withdrawal plan." },
-      { key: "review", name: "Portfolio review", line: "Too many funds, overlap, no clear goal? We sit with your statement and simplify it." },
-      { key: "policy", name: "Policy review", line: "Your existing LIC or traditional plan placed next to a fund option, using your own Benefit Illustration." },
+      { key: "goal", name: "Goal Planning", line: "Education, a home, retirement. A written plan for each goal." },
+      { key: "swp", name: "Monthly Income", line: "A steady payout from a lump sum, through a systematic withdrawal plan." },
+      { key: "review", name: "Portfolio Review", line: "Too many funds, overlap, no clear goal? We sit with your statement and simplify it." },
+      { key: "policy", name: "Policy Review", line: "Your existing LIC or traditional plan placed next to a fund option, using your own Benefit Illustration." },
     ],
     v: {
       active: "Active",
@@ -110,7 +112,7 @@ const en = {
   },
   calc: {
     tag: "SIP calculator",
-    title: "See what steady investing can do",
+    title: "See What Regular Investing Can Do",
     modes: { sip: "Monthly SIP", lump: "One-time" },
     monthly: "Every month",
     lump: "Amount",
@@ -132,20 +134,20 @@ const en = {
   how: {
     tag: "How we work",
     scroll: "Scroll to see each step",
-    endTitle: "Your first step is a conversation.",
+    endTitle: "Your First Step Is a Simple Call",
     endText: "No forms to fill, no product to buy on day one.",
-    title: "Four calm steps. No jargon.",
+    title: "4 Simple Steps to Get Started",
     text: "Most families come to us with a question, not a plan. We start there, explain in your language, and only move when you are sure.",
     steps: [
-      { name: "Talk", line: "A call or WhatsApp. You tell us where you are today." },
-      { name: "Understand your goal & risk", line: "Your timeline, your needs, how much ups and downs you can sit with." },
-      { name: "Plan & invest", line: "A simple written plan, then the paperwork done together." },
-      { name: "Review regularly", line: "We check in and adjust when life changes." },
+      { name: "Talk to Us", line: "A call or WhatsApp. You tell us where you are today." },
+      { name: "Understand Your Goal & Risk", line: "Your timeline, your needs, how much ups and downs you can sit with." },
+      { name: "Plan & Invest", line: "A simple written plan, then the paperwork done together." },
+      { name: "Review Regularly", line: "We check in and adjust when life changes." },
     ],
   },
   voices: {
     tag: "Testimonials",
-    title: "Families who now feel sure about their money",
+    title: "What Our Clients Say",
     // PLACEHOLDER reviews. Replace with real, consented client words before launch.
     // **double stars** mark the highlighted words.
     items: [
@@ -158,19 +160,19 @@ const en = {
   },
   learn: {
     tag: "Learn",
-    title: "Start with the basics",
+    title: "Start with the Basics",
     sub: "Short reads in plain words, in Hindi and English.",
     all: "View all topics",
     min: "min read",
     items: [
-      { key: "mf", cat: "Basics", title: "What is a mutual fund, really?", mins: 4, img: "/photos/learn-bse.webp", alt: "The Bombay Stock Exchange building on Dalal Street, Mumbai" },
-      { key: "inflation", cat: "Money concepts", title: "Inflation: why saving alone is not enough", mins: 5, img: "/photos/learn-market.webp", alt: "A busy vegetable market in Ahmedabad" },
-      { key: "falls", cat: "Risk & markets", title: "Market falls and recovery, 30 years of Nifty", mins: 6, img: "", alt: "" },
+      { key: "mf", cat: "Basics", title: "What Is a Mutual Fund?", mins: 4, img: "/photos/learn-bse.webp", alt: "The Bombay Stock Exchange building on Dalal Street, Mumbai" },
+      { key: "inflation", cat: "Money concepts", title: "Inflation: Why Saving Alone Is Not Enough", mins: 5, img: "/photos/learn-market.webp", alt: "A busy vegetable market in Ahmedabad" },
+      { key: "falls", cat: "Risk & markets", title: "Market Falls and Recovery: 30 Years of Nifty", mins: 6, img: "", alt: "" },
     ],
   },
   cta: {
     tag: "Talk to InvestKaro",
-    title: "Ready to plan your family's next step?",
+    title: "Ready to Plan Your Family's Future?",
     sub: "Leave your number. We usually call back within one working day.",
     name: "Full name",
     mobile: "Mobile number",
@@ -191,7 +193,7 @@ const en = {
     // Keys match services.items so an "Enquire" link can pre-select one (brief C-01).
     interests: [
       { key: "sip", label: "Start a SIP" },
-      { key: "goal", label: "Goal plan" },
+      { key: "goal", label: "Goal Plan" },
       { key: "swp", label: "Retirement income" },
       { key: "review", label: "Portfolio review" },
       { key: "policy", label: "Policy review" },
@@ -216,9 +218,9 @@ const en = {
     errMobile: "Enter a 10-digit mobile number.",
     errState: "Please choose your state.",
     errConsent: "Please tick the box so we can contact you.",
-    callTitle: "Rather talk right now?",
+    callTitle: "Want to Talk Right Now?",
     callSub: "Speak with us directly.",
-    formTitle: "Request a call back",
+    formTitle: "Request a Call Back",
     formSub: "Takes under a minute. No obligation.",
   },
   footer: {
@@ -232,8 +234,8 @@ const en = {
     commission: "InvestKaro earns commission from asset management companies on regular plans.",
     explore: "Explore",
     legal: "Legal",
-    investor: "Investor help",
-    updates: "Stay updated",
+    investor: "Investor Help",
+    updates: "Stay Updated",
     updatesSub: "Short tips and new videos on WhatsApp. No spam.",
     join: "Join on WhatsApp",
     links: {
@@ -247,7 +249,7 @@ const en = {
     photos: "Photos",
   },
   cookie: {
-    text: "We use essential cookies only, to remember your language.",
+    text: "We use essential cookies only, to remember your language. The map on our Contact page is provided by Google.",
     ok: "Okay",
     more: "Privacy",
   },

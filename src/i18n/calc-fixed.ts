@@ -9,7 +9,7 @@ type S = string;
 type Pair = [S, S];
 
 const en = {
-  pageTitle: "Mutual Fund vs FD, RD, PPF & more",
+  pageTitle: "Mutual Fund vs FD, RD, PPF & More",
   A: "Option A",
   B: "Option B",
   mf: "Mutual fund",
@@ -17,7 +17,7 @@ const en = {
   illustrative: "Illustrative estimate, not guaranteed",
 
   /* ---- form ---- */
-  s1: "What do you want to compare?",
+  s1: "What Do You Want to Compare?",
   s1h: "Option B is always a mutual fund with the same money on the same dates. Pick Option A.",
   kinds: {
     fd: ["Bank FD", "Fixed deposit, monthly or one-time"],
@@ -28,7 +28,7 @@ const en = {
     sav: ["Savings account", "Money kept in the bank"],
     multi: ["Compare several", "Up to 6 options on one chart"],
   } satisfies Record<Kind, Pair>,
-  s2: "Your money",
+  s2: "Your Money",
   s2h: "How much, and for how long.",
   hows: {
     monthly: ["Every month", "A fixed amount each month"],
@@ -70,7 +70,7 @@ const en = {
   } as { nsc: S; kvp: (m: string) => S; scss: S; mis: S },
   incomeNote: (freq: string) =>
     `This scheme pays you an income. The mutual fund pays the **same amount ${freq}** through a withdrawal plan (SWP), so both options give you the same cash on the same dates.`,
-  s3: "Option A: rate and tax",
+  s3: "Option A: Rate and Tax",
   s3h: "Rates are filled in from the latest reference. Change any of them to match your bank or offer.",
   rate: {
     fd: "FD interest rate",
@@ -89,7 +89,7 @@ const en = {
   slab: "Your income-tax slab",
   slabSub: "Interest is taxed every year at this rate. Use 0 if your income is below the tax limit; 31.2% is 30% with cess.",
   ppfFree: "PPF is tax-free (EEE): what you put in, the interest and the maturity amount are all free of tax.",
-  s4: "Option B: the mutual fund",
+  s4: "Option B: The Mutual Fund",
   s4h: "Same money, same dates. These returns are assumptions, not promises.",
   ret: "Expected return a year",
   retSub: "12% is deliberately below the long-term average of equity funds.",
@@ -140,12 +140,12 @@ const en = {
   cDiffSub: "after tax, at the normal return",
   ranOut: "The fund ran short",
   ranOutTxt: (amt: string) => `At this return the fund could not pay the full income; it fell short by ${amt}.`,
-  pathsTitle: "Option B in three kinds of market",
+  pathsTitle: "Option B in Three Kinds of Market",
   pathsSub: (lo: number, mid: number, hi: number) =>
     `The same fund at ${lo}%, ${mid}% and ${hi}% a year. Option A does not depend on the market.`,
   pathsIncome: (lo: number, mid: number, hi: number) =>
     `While paying the income the fund earns ${lo}%, ${mid}% or ${hi}% a year. Option A does not depend on the market.`,
-  sideTitle: "Side by side",
+  sideTitle: "Side by Side",
   sideSub: (p: string) => `Over ${p}. Tax is an estimate.`,
   thWhat: "",
   rPaid: "Total paid",
@@ -157,15 +157,15 @@ const en = {
   rIrrPre: "Return before tax",
   rIrrPost: "Return after tax",
   rReal: (i: number) => `In today's money (${i}% inflation)`,
-  barsTitle: "What you keep after tax",
+  barsTitle: "What You Keep After Tax",
   barsSub: "Total received minus tax, in rupees of that time",
-  irrTitle: "Return a year, after tax",
+  irrTitle: "Yearly Return After Tax",
   irrSub: "The dashed line is inflation. A return below it loses buying power.",
   inflL: "Inflation",
-  lineTitle: "How the money grows",
+  lineTitle: "How the Money Grows",
   lineSub: "Value held plus any income already paid out, before tax, year by year",
   lgPaid: "Total paid so far",
-  ratesTitle: "Rates used",
+  ratesTitle: "Rates Used",
   ratesSub: "Reference rates are updated by InvestKaro. You can change any of them on the form.",
   yourRate: (ref: number) => `your rate (reference ${ref}%)`,
   refRate: "reference rate",
@@ -175,8 +175,8 @@ const en = {
   inflUsed: (i: number) => `Inflation: ${i}% a year`,
   givesA: "what it gives",
   givesB: "what it gives",
-  talkTitle: "In plain words",
-  tblOpen: "Full year-by-year table",
+  talkTitle: "In Simple Words",
+  tblOpen: "Full Year-by-Year Table",
   tYear: "Year",
   tIn: "Put in",
   tVal: "Value",
@@ -269,11 +269,11 @@ const en = {
   ],
   listBIncome: (freq: string, r: number) => `Pays the same income ${freq} through an SWP, earning an assumed ${r}% a year while it does.`,
   /* ---- multi ---- */
-  mTitle: "All options together",
+  mTitle: "All Options Together",
   mSub: (p: string) => `The same money in each option for ${p}. After tax.`,
   mThOpt: "Option",
   mThRate: "Rate",
-  mLineTitle: "Value year by year",
+  mLineTitle: "Value, Year by Year",
   mLineSub: "Before tax",
   mPpfOut: "PPF is left out: it needs a period of 15, 20, 25 or 30 years and at most ₹12,500 a month (₹1.5 lakh a year).",
   mRenew: "Where a product's own term is shorter than the period (NSC 5 years, Post Office RD 5 years, bank FD/RD 10 years), we assume it is renewed at the same rate.",
@@ -291,7 +291,7 @@ const en = {
   disclaimer: (r: number) =>
     `**Important:** This is a calculator, not investment advice. The ${r}% fund return is an assumption, not a guarantee; actual returns may be higher or lower and the value can fall along the way. Reference rates change; check the current rate before you invest. Tax rules can change. Mutual fund investments are subject to market risks, read all scheme related documents carefully.`,
   cover: {
-    title: "Mutual fund vs fixed income",
+    title: "Mutual Fund vs Fixed Income",
     what: "Comparison",
     money: "Money",
     period: "Period",

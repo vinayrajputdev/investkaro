@@ -2,7 +2,7 @@
 
 const en = {
   meta: "Contact InvestKaro: call, WhatsApp or send an enquiry. AMFI-registered Mutual Fund Distributor, ARN-327920.",
-  title: "Contact us",
+  title: "Contact Us",
   sub: "Call, WhatsApp or leave your details. We usually call back within one working day.",
   call: "Call us",
   callNote: "Ashutosh Singh",
@@ -13,6 +13,7 @@ const en = {
   // Office address shared by InvestKaro, 13 Dec. Google Business link awaited.
   address: ["Cinema Road, Rampur Pratappur Factory", "Pratappur, Uttar Pradesh 274703"],
   map: "Open in Google Maps",
+  mapTitle: "Map of the InvestKaro office in Pratappur",
   serving: "We serve families across India, on call and online.",
   arn: "AMFI-registered Mutual Fund Distributor",
 };
@@ -30,6 +31,7 @@ const hi: ContactText = {
   office: "ऑफिस",
   address: ["सिनेमा रोड, रामपुर प्रतापपुर फ़ैक्ट्री", "प्रतापपुर, उत्तर प्रदेश 274703"],
   map: "Google Maps में खोलें",
+  mapTitle: "प्रतापपुर में InvestKaro ऑफिस का नक्शा",
   serving: "हम पूरे भारत के परिवारों की मदद करते हैं, कॉल और ऑनलाइन।",
   arn: "AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर",
 };

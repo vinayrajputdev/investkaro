@@ -7,10 +7,10 @@ type S = string;
 type Pair = [S, S];
 
 const en = {
-  pageTitle: "Inflation calculator",
-  s1: "What do you want to know?",
+  pageTitle: "Inflation Calculator",
+  s1: "What Do You Want to Know?",
   s1h: "Pick one. You can switch anytime.",
-  s2: "Amount, years and inflation",
+  s2: "Amount, Years and Inflation",
   s2h: "Drag the slider or type the number directly.",
   modes: {
     future: ["Future cost of today's amount", "What something that costs this today will cost later"],
@@ -44,11 +44,11 @@ const en = {
   double: "Prices double in about",
   doubleS: "at this inflation rate",
   doubleNone: "never, at 0%",
-  ppTitle: "Purchasing power",
+  ppTitle: "What Your Money Can Buy",
   ppFuture: (a: S, b: S, y: number) => `**${a}** today buys what **${b}** will buy in ${y} years.`,
   ppToday: (a: S, b: S, y: number) => `**${a}** in ${y} years will buy only what **${b}** buys today.`,
   ppLakh: (b: S, y: number) => `Put simply, every **₹1 lakh** of spending today will need about **${b}** in ${y} years.`,
-  chartTitleFuture: "How the cost grows year by year",
+  chartTitleFuture: "How Costs Grow, Year by Year",
   chartSubFuture: "Each bar is one year. Lower part is today's amount, upper part is the rise in cost.",
   chartTitleToday: "What the amount is worth, by year received",
   chartSubToday: "Each bar is the amount if you got it in that year. Coloured part is what it buys in today's money.",
@@ -56,7 +56,7 @@ const en = {
   lgRise: "Rise in cost",
   lgWorth: "Worth in today's money",
   lgLost: "Lost to inflation",
-  scriptTitle: "In simple words",
+  scriptTitle: "In Simple Words",
   script: {
     future: (amt: S, y: number, r: number, ans: S) => `Something that costs **${amt}** today will cost about **${ans}** in ${y} years, if prices rise ${r}% a year.`,
     today: (amt: S, y: number, r: number, ans: S) => `**${amt}** that you get in ${y} years will buy only what about **${ans}** buys today, if prices rise ${r}% a year.`,
@@ -64,7 +64,7 @@ const en = {
     saving: (r: number) => `So money kept for the long term needs to grow faster than ${r}% a year just to hold its value. Money that earns less than inflation loses buying power, even if the rupee amount grows.`,
     note: "Real inflation varies year to year, and some costs like education and health often rise faster than the average.",
   },
-  tblTitle: "Full year-by-year table",
+  tblTitle: "Full Year-by-Year Table",
   thYear: "Year",
   thFactor: "Price level",
   thCost: "Cost",
@@ -75,7 +75,7 @@ const en = {
     "**Important:** This is a calculator, not investment advice. Actual inflation changes from year to year and differs by what you buy, so real costs can be higher or lower than shown. Mutual fund investments are subject to market risks, read all scheme related documents carefully.",
   summary: (mode: S, amt: S, y: number, r: number) => `Inflation calculator: ${mode}, ${amt}, ${y} years, inflation ${r}%`,
   cover: {
-    title: "Inflation report",
+    title: "Inflation Report",
     mode: "Question",
     amount: "Amount",
     years: "Years",

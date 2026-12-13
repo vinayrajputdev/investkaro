@@ -54,8 +54,8 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
     { href: `/${lang}#calculator`, label: t.calculators, menu: calcs, section: "/calculators/" },
     { href: `/${lang}/about`, label: t.about },
     { href: `/${lang}#learn`, label: t.learn },
-    { href: `/${lang}/contact`, label: t.contact },
   ];
+  const contactHref = `/${lang}/contact`;
   const linkCls = `group relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${solid ? "text-navy/80 hover:text-navy" : "text-white/85 hover:text-white"}`;
 
   return (
@@ -90,6 +90,19 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
           />
         </Link>
 
+        {/* AMFI's investor campaign mark, linked to its official website (client feedback 13 Dec). */}
+        <a
+          href="https://www.mutualfundssahihai.com/"
+          target="_blank"
+          rel="noopener"
+          aria-label={t.sahiHai}
+          title={t.sahiHai}
+          className={`grid size-10 shrink-0 place-items-center rounded-[10px] bg-white p-1 transition-[transform,box-shadow] hover:-translate-y-0.5 md:size-11 ${solid ? "ring-1 ring-line" : ""}`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logos/mfsh-mark.png" alt="Mutual Funds Sahi Hai" width={180} height={180} className="size-full" />
+        </a>
+
         <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Main">
           {links.map((l) =>
             l.menu ? (
@@ -107,14 +120,32 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
           )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-2">
+        <div className="ml-auto flex items-center gap-2 lg:ml-1 xl:gap-3">
+          <a
+            href={CONTACT.phoneHref}
+            aria-label={`${t.callUs} ${CONTACT.phone}`}
+            className={`tabular hidden items-center gap-2 whitespace-nowrap rounded-full px-2 text-[15px] font-semibold transition-colors xl:inline-flex ${solid ? "text-navy hover:text-forest" : "text-white hover:text-leaf"}`}
+          >
+            <span className={`grid size-8 place-items-center rounded-full ${solid ? "bg-forest/10 text-forest" : "bg-white/15 text-leaf"}`}>
+              <Phone size={16} weight="fill" />
+            </span>
+            {CONTACT.phone}
+          </a>
+          <a
+            href={CONTACT.phoneHref}
+            aria-label={`${t.callUs} ${CONTACT.phone}`}
+            className={`grid size-10 place-items-center rounded-full xl:hidden ${solid ? "bg-forest/10 text-forest" : "bg-white/15 text-leaf"}`}
+          >
+            <Phone size={18} weight="fill" />
+          </a>
           <LangToggle lang={lang} label={t.langLabel} swap={swap} remember={remember} dark={!solid} />
           <Magnetic className="hidden sm:inline-flex">
             <a
-              href={`/${lang}#talk`}
-              className="inline-flex h-12 items-center rounded-full bg-amber px-6 text-[15px] font-semibold text-navy shadow-[0_10px_24px_-12px_rgb(244_168_29/0.9)] transition-transform active:scale-[0.97]"
+              href={contactHref}
+              aria-current={path.endsWith("/contact") ? "page" : undefined}
+              className="inline-flex h-12 items-center whitespace-nowrap rounded-full bg-forest px-6 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgb(15_122_82/0.75)] transition-transform active:scale-[0.97]"
             >
-              {t.talk}
+              {t.contact}
             </a>
           </Magnetic>
           <button
@@ -150,7 +181,7 @@ export default function Header({ lang, t }: { lang: Locale; t: Dict["nav"] }) {
               </button>
             </div>
             <nav className="mt-8 flex flex-col" aria-label="Mobile">
-              {[...links, { href: `/${lang}#talk`, label: t.talk }].map((l, i) =>
+              {[...links, { href: contactHref, label: t.contact }].map((l, i) =>
                 l.menu ? (
                   <motion.div
                     key={l.href}
@@ -349,10 +380,12 @@ function LangToggle({
     { id: "hi", text: "हिं" },
   ];
   return (
-    <div role="group" aria-label={label} className={`relative flex h-12 items-center rounded-full p-1 ${dark ? "bg-white/12 ring-1 ring-white/20 backdrop-blur-md" : "bg-navy/[0.06]"}`}>
-      {opts.map((o) => {
+    <div role="group" aria-label={label} className="flex h-12 items-center">
+      {opts.map((o, i) => {
         const active = o.id === lang;
         return (
+          <span key={o.id} className="flex items-center">
+          {i > 0 && <span aria-hidden className={`h-4 w-px ${dark ? "bg-white/30" : "bg-navy/20"}`} />}
           <Link
             key={o.id}
             href={swap(o.id)}
@@ -360,19 +393,15 @@ function LangToggle({
             onClick={() => remember(o.id)}
             hrefLang={o.id}
             aria-current={active ? "true" : undefined}
-            className={`relative z-10 grid h-10 min-w-11 place-items-center rounded-full px-3 text-sm font-semibold transition-colors ${
-              active ? "text-white" : dark ? "text-white/75 hover:text-white" : "text-navy/70 hover:text-navy"
+            className={`grid h-10 min-w-10 place-items-center px-2 text-sm transition-colors ${
+              active
+                ? `font-bold underline decoration-2 underline-offset-[6px] ${dark ? "text-white decoration-leaf" : "text-navy decoration-forest"}`
+                : `font-medium ${dark ? "text-white/60 hover:text-white" : "text-navy/50 hover:text-navy"}`
             }`}
           >
-            {active && (
-              <motion.span
-                layoutId="lang-pill"
-                className="absolute inset-0 -z-10 rounded-full bg-forest"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              />
-            )}
             {o.text}
           </Link>
+          </span>
         );
       })}
     </div>

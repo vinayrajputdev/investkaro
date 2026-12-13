@@ -123,3 +123,22 @@ describe("policy: assumptions (brief D-13)", () => {
     expect(L.LTCG_RATE).toBe(0.125);
   });
 });
+
+describe("single (lump sum) premium", () => {
+  const S: L.PolicyState = { ...L.POLICY_DEFAULTS, freq: "single", prem: 500000, ppt: 20, wait: 9, pay: "lump", lump: 1200000, lumpYr: 0 };
+  it("is paid once, at the start, whatever the paying term says", () => {
+    expect(L.premSchedule(S)).toEqual([{ m: 0, a: 500000 }]);
+    expect(L.licCalc(S).paid).toBe(500000);
+  });
+  it("pays back after the wait, counted from year 1", () => {
+    expect(L.lumpYear(S)).toBe(10);
+    const lic = L.licCalc(S);
+    // 5 lakh to 12 lakh in 10 years is about 9.15% a year.
+    expect(lic.irr!).toBeCloseTo(9.15, 1);
+  });
+  it("puts the same one-time amount into the fund", () => {
+    const mf = L.mfCalc(S, 12);
+    expect(mf.invested).toBeCloseTo(500000, 0);
+    expect(mf.rows[0].prem).toBeCloseTo(500000, 0);
+  });
+});

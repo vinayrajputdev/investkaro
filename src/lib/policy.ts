@@ -7,7 +7,7 @@
 import { xirr } from "./xirr";
 import { MF } from "./assumptions";
 
-export type Freq = "daily" | "monthly" | "quarterly" | "half" | "yearly";
+export type Freq = "daily" | "monthly" | "quarterly" | "half" | "yearly" | "single";
 export type Pay = "lump" | "yearly" | "both";
 export type SwpMode = "match" | "custom" | "none";
 export type SwpFreq = "monthly" | "yearly";
@@ -80,6 +80,8 @@ export const FREQS: { id: Freq; n: number; per: number }[] = [
   { id: "quarterly", n: 4, per: 3 },
   { id: "half", n: 2, per: 6 },
   { id: "yearly", n: 1, per: 12 },
+  // Single premium: paid once, at the start (client feedback 13 Dec).
+  { id: "single", n: 1, per: 12 },
 ];
 export const PAYS: Pay[] = ["lump", "yearly", "both"];
 export const SWPS: SwpMode[] = ["match", "custom", "none"];
@@ -93,21 +95,23 @@ type Flow = { m: number; a: number; kind?: string };
 
 const freqObj = (S: PolicyState) => FREQS.find((f) => f.id === S.freq) ?? FREQS[4];
 export const annualPremium = (S: PolicyState) => S.prem * freqObj(S).n;
+/** Premium paying term in years. A single premium counts as one year (paid at the start). */
+export const pptOf = (S: PolicyState) => (S.freq === "single" ? 1 : S.ppt);
 export const payoutYears = (S: PolicyState) => (S.pay === "lump" ? 0 : Math.max(0, Math.round(S.yrN)));
-export const firstPayYear = (S: PolicyState) => Math.round(S.ppt + S.wait) + 1;
+export const firstPayYear = (S: PolicyState) => Math.round(pptOf(S) + S.wait) + 1;
 export function lumpYear(S: PolicyState) {
   if (S.lumpYr > 0) return Math.round(S.lumpYr);
-  return Math.round(S.ppt + S.wait) + payoutYears(S);
+  return Math.round(pptOf(S) + S.wait) + payoutYears(S);
 }
 export function termYears(S: PolicyState) {
-  let t = Math.round(S.ppt + S.wait) + payoutYears(S);
+  let t = Math.round(pptOf(S) + S.wait) + payoutYears(S);
   if (S.pay !== "yearly") t = Math.max(t, lumpYear(S));
-  return Math.max(t, Math.round(S.ppt), 1);
+  return Math.max(t, Math.round(pptOf(S)), 1);
 }
 
 /* ---- the fund's own withdrawal phase ---- */
 const swpPer = (S: PolicyState) => (S.swpFreq === "monthly" ? 1 : 12);
-export const swpStartYear = (S: PolicyState) => Math.round(S.ppt) + Math.round(S.swpWait);
+export const swpStartYear = (S: PolicyState) => Math.round(pptOf(S)) + Math.round(S.swpWait);
 export function swpYears(S: PolicyState) {
   if (S.swp === "none") return 0;
   if (S.swp === "match") return payoutYears(S);
@@ -137,7 +141,8 @@ export function premSchedule(S: PolicyState): Flow[] {
   const f = freqObj(S),
     out: Flow[] = [];
   const base = S.freq === "daily" ? (S.prem * 365) / 12 : S.prem;
-  const totM = Math.round(S.ppt * 12);
+  if (S.freq === "single") return [{ m: 0, a: S.prem * (S.gst ? 1.045 : 1) }];
+  const totM = Math.round(pptOf(S) * 12);
   for (let m = 0; m < totM; m++) {
     if (m % f.per !== 0) continue;
     const g = S.gst ? (m < 12 ? 1.045 : 1.0225) : 1;
@@ -149,7 +154,7 @@ export function premSchedule(S: PolicyState): Flow[] {
 export function payoutSchedule(S: PolicyState): Flow[] {
   const out: Flow[] = [];
   if (S.pay !== "lump") {
-    for (let k = 1; k <= payoutYears(S); k++) out.push({ m: (Math.round(S.ppt + S.wait) + k) * 12, a: S.yr, kind: "y" });
+    for (let k = 1; k <= payoutYears(S); k++) out.push({ m: (Math.round(pptOf(S) + S.wait) + k) * 12, a: S.yr, kind: "y" });
   }
   if (S.pay !== "yearly" && S.lump > 0) out.push({ m: lumpYear(S) * 12, a: S.lump, kind: "l" });
   out.sort((a, b) => a.m - b.m);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CaretRight, IdentificationCard, MapPin, Phone, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, CaretRight, MapPin, Phone, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { CONTACT, getDict, hasLocale } from "@/i18n";
 import { contactText } from "@/i18n/contact";
 import Header from "@/components/Header";
@@ -29,17 +29,12 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const cards = [
     { I: Phone, tone: "bg-leaf text-navy", title: c.call, main: CONTACT.phone, note: c.callNote, href: CONTACT.phoneHref },
     { I: WhatsappLogo, tone: "bg-[#25D366] text-white", title: c.wa, main: c.waOpen, note: c.waNote, href: `https://wa.me/${CONTACT.whatsapp}`, ext: true },
-    {
-      I: MapPin,
-      tone: "bg-sky text-white",
-      title: c.office,
-      main: c.address[0],
-      note: `${c.address[1]} · ${c.map}`,
-      // Google Business link awaited; a Maps search for the address until then.
-      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Cinema Road, Rampur Pratappur Factory, Pratappur, Uttar Pradesh 274703")}`,
-      ext: true,
-    },
   ];
+
+  // Google Business link awaited; a Maps search for the address until then.
+  const fullAddress = "Cinema Road, Rampur Pratappur Factory, Pratappur, Uttar Pradesh 274703";
+  const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+  const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(fullAddress)}&z=15&hl=${lang}&output=embed`;
 
   return (
     <>
@@ -67,8 +62,8 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
       </section>
 
       <main id="talk" className="scroll-mt-24 bg-wash">
-        <div className="mx-auto grid max-w-[1180px] items-start gap-8 px-5 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-12">
-          <div className="grid gap-4">
+        <div className="mx-auto grid max-w-[1180px] gap-8 px-5 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-12">
+          <div className="flex flex-col gap-4">
             {cards.map(({ I, tone, title, main, note, href, ext }) => {
               const inner = (
                 <>
@@ -99,16 +94,36 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               );
             })}
 
-            <div className="flex items-start gap-4 rounded-[24px] bg-navy p-5 text-white md:p-6">
-              <span className="bg-brand grid size-14 shrink-0 place-items-center rounded-[16px] text-navy">
-                <IdentificationCard size={28} weight="fill" />
-              </span>
-              <span>
-                <span className="font-display block text-[1.25rem] font-semibold">ARN-327920</span>
-                <span className="block text-[15px] text-white/70">{c.arn}</span>
-                <span className="mt-2 block text-[15px] text-white/85">{c.serving}</span>
-              </span>
-            </div>
+            <section aria-labelledby="office-title" className="flex min-h-[420px] flex-1 flex-col overflow-hidden rounded-[24px] border border-line bg-white">
+              <iframe
+                title={c.mapTitle}
+                src={mapEmbed}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="min-h-[280px] w-full flex-1 border-0"
+              />
+              <div className="flex flex-wrap items-center gap-4 border-t border-line p-5 md:p-6">
+                <span className="grid size-14 shrink-0 place-items-center rounded-[16px] bg-sky text-white">
+                  <MapPin size={28} weight="fill" />
+                </span>
+                <address className="min-w-0 flex-1 not-italic">
+                  <span id="office-title" className="block text-[13px] font-semibold uppercase tracking-wide text-navy/55">
+                    {c.office}
+                  </span>
+                  <span className="mt-0.5 block text-[16.5px] font-semibold leading-snug text-navy">{c.address[0]}</span>
+                  <span className="block text-[15px] text-navy/65">{c.address[1]}</span>
+                </address>
+                <a
+                  href={mapsLink}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-4 text-sm font-semibold text-navy transition-colors hover:border-forest/40 hover:text-forest"
+                >
+                  {c.map}
+                  <ArrowUpRight size={14} weight="bold" />
+                </a>
+              </div>
+            </section>
           </div>
 
           <EnquiryForm lang={lang} t={d.cta} className="border border-line shadow-[0_40px_90px_-50px_rgb(20_33_61/0.55)]" />

@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   FacebookLogo,
   InstagramLogo,
+  MapPin,
   Phone,
   WhatsappLogo,
   YoutubeLogo,
@@ -9,6 +10,7 @@ import {
 import type { Dict, Locale } from "@/i18n";
 import { SOCIAL } from "@/i18n/site";
 import { CONTACT, getDict } from "@/i18n";
+import { contactText } from "@/i18n/contact";
 
 const photoCredits = [
   { by: "BSEINDIA", lic: "CC BY-SA 3.0", href: "https://commons.wikimedia.org/wiki/File:BSE_building_at_Dalal_Street.JPG" },
@@ -139,6 +141,15 @@ export default function Footer({ lang, t, nav }: { lang: Locale; t: Dict["footer
               >
                 <Phone size={16} weight="fill" className="text-leaf" />
                 {CONTACT.phone}
+              </a>
+              <a
+                href={`${p}/contact`}
+                className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-white/75 hover:text-white"
+              >
+                <MapPin size={16} weight="fill" className="mt-0.5 shrink-0 text-leaf" />
+                <address className="not-italic">
+                  {contactText[lang].address[0]}, {contactText[lang].address[1]}
+                </address>
               </a>
             </div>
           </div>

@@ -217,10 +217,26 @@ export default function FixedCompare({ lang, page }: { lang: Locale; page: "form
     const [y, m, d] = iso.split("-").map(Number);
     return `${d} ${t.months[m - 1]} ${y}`;
   };
-  const srcLine = (p: F.Prod) => t.src(fmtDate(F.RATE_REF[p].asOf), F.RATE_REF[p].source);
+  const srcLine = (p: F.Prod): ReactNode => {
+    const ref: { asOf: string; source: string; href?: string } = F.RATE_REF[p];
+    const line = t.src(fmtDate(ref.asOf), ref.source);
+    if (!ref.href) return line;
+    const host = new URL(ref.href).hostname.replace(/^www\./, "");
+    const at = line.indexOf(host);
+    if (at < 0) return line;
+    return (
+      <>
+        {line.slice(0, at)}
+        <a href={ref.href} target="_blank" rel="noopener" className="font-semibold text-forest underline underline-offset-2">
+          {host}
+        </a>
+        {line.slice(at + host.length)}
+      </>
+    );
+  };
   const freqW = income ? t.every[prod as "scss" | "mis"] : "";
 
-  const field = (key: keyof F.FixedState, label: string, sub: string, min: number, max: number, step: number, kind: "money" | "pct" | "yr", quick?: number[], extra?: ReactNode) => (
+  const field = (key: keyof F.FixedState, label: string, sub: ReactNode, min: number, max: number, step: number, kind: "money" | "pct" | "yr", quick?: number[], extra?: ReactNode) => (
     <Field
       key={key}
       label={label}

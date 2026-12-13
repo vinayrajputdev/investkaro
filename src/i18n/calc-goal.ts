@@ -8,12 +8,12 @@ type S = string;
 type Pair = [S, S];
 
 const en = {
-  pageTitle: "Goal planner",
-  s1: "What are you saving for?",
+  pageTitle: "Goal Planner",
+  s1: "What Are You Saving For?",
   s1h: "Pick a goal. It fills in a typical cost and time, which you can change.",
-  s2: "Which kind of fund?",
+  s2: "Which Type of Fund?",
   s2h: "This sets the expected return and the risk shown with your plan.",
-  s3: "Cost, time and what you already have",
+  s3: "Cost, Time and What You Already Have",
   s3h: "Drag the slider or type the number directly.",
   goals: {
     education: ["Child's education", "College or a professional course"],
@@ -58,7 +58,7 @@ const en = {
   gap: "Still to build",
   gapS: "future cost less your savings",
   covered: "Your savings already cover this goal at the assumed return. Nothing more is needed, though a margin of safety helps.",
-  waysTitle: "Three ways to reach it",
+  waysTitle: "Three Ways to Reach Your Goal",
   waysSub: "Any one of these is enough on its own, at the assumed return.",
   wayFlat: "Monthly SIP",
   wayFlatS: (y: number) => `the same amount every month for ${y} years`,
@@ -72,17 +72,17 @@ const en = {
   checkNote: "Opens the planner with these figures filled in.",
   real: "Worth in today's money",
   realS: "the goal amount after removing inflation",
-  growTitle: "How the monthly SIP grows",
+  growTitle: "How Your Monthly SIP Grows",
   growSub: "Each bar is one year of the monthly SIP route. Lower part is money you put in, upper part is profit.",
   lgInv: "Your invested money",
   lgGain: "Profit",
-  riskTitle: "Chance of being in loss, by holding period",
+  riskTitle: "Chance of Loss, by How Long You Stay Invested",
   riskSub: "100 people started SIPs at different times. Red squares = how many ended that period in a loss.",
   about: (p: number) => `about ${p}%`,
   almostZero: "almost 0%",
   bad: "ended in loss",
   ok: "ended in profit",
-  taxTitle: "Tax when you withdraw (estimate)",
+  taxTitle: "Tax When You Withdraw (Estimate)",
   taxSub: (rate: number, free: S) =>
     `If the whole amount is redeemed in one financial year, equity fund gains above ${free} are taxed at ${rate}% (LTCG). Spreading redemptions over two years can lower this.`,
   taxGain: "Profit at the goal",
@@ -91,7 +91,7 @@ const en = {
   taxEstS: "an estimate; rules can change",
   taxNet: "In hand after tax",
   taxNetS: "goal amount less the estimated tax",
-  scriptTitle: "In simple words",
+  scriptTitle: "In Simple Words",
   script: {
     cost: (goal: S, today: S, r: number, y: number, fut: S) => `${goal} costs **${today}** today. At ${r}% inflation, it will cost about **${fut}** in ${y} years.`,
     saved: (s: S, r: number, v: S, gap: S) => `The **${s}** you have saved grows to about ${v} at ${r}%, so **${gap}** is still to build.`,
@@ -100,7 +100,7 @@ const en = {
     risk: (y: number, ret: number) =>
       `This assumes ${ret}% a year, which is not guaranteed. Markets fall along the way; held **${y} years** or more, the chance of a loss has historically been small. Review the plan once a year.`,
   },
-  tblTitle: "Full year-by-year table",
+  tblTitle: "Full Year-by-Year Table",
   thYear: "Year",
   thInv: "Invested (total)",
   thGain: "Profit",
@@ -117,7 +117,7 @@ const en = {
   summary: (goal: S, cost: S, y: number, saved: S, ret: number, infl: number) =>
     `Goal planner: ${goal}, ${cost} today, in ${y} years, saved ${saved}, return ${ret}%, inflation ${infl}%`,
   cover: {
-    title: "Goal plan",
+    title: "Goal Plan",
     goal: "Goal",
     cost: "Cost today",
     years: "Years",
