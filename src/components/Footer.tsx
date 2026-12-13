@@ -40,17 +40,14 @@ export default function Footer({ lang, t, nav }: { lang: Locale; t: Dict["footer
         { label: L.disclaimer, href: `${p}#disclaimer` },
         { label: L.privacy, href: `${p}#privacy` },
         { label: L.terms, href: `${p}#terms` },
-        { label: L.commission, href: `${p}#commission` },
-        { label: L.delete, href: `${p}#delete` },
       ],
     },
     {
       title: t.investor,
       links: [
-        { label: L.grievance, href: `${p}#grievance` },
-        { label: L.amfi, href: "https://www.amfiindia.com/investor" },
+        // Official websites (client feedback 13 Dec).
+        { label: L.amfi, href: "https://www.amfiindia.com/" },
         { label: L.scores, href: "https://scores.sebi.gov.in/" },
-        { label: L.odr, href: "https://smartodr.in/" },
       ],
     },
   ];
@@ -82,6 +79,17 @@ export default function Footer({ lang, t, nav }: { lang: Locale; t: Dict["footer
                   </a>
                 ))}
               </div>
+              {/* AMFI's investor campaign, linked to its official website (client feedback 13 Dec). */}
+              <a
+                href="https://www.mutualfundssahihai.com/"
+                target="_blank"
+                rel="noopener"
+                aria-label="Mutual Funds Sahi Hai"
+                className="mt-6 inline-flex rounded-[14px] bg-white px-4 py-3 transition-transform hover:-translate-y-0.5"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logos/mfsh.webp" alt="Mutual Funds Sahi Hai" width={686} height={62} loading="lazy" className="h-5 w-auto" />
+              </a>
             </div>
 
             <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
