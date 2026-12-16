@@ -66,7 +66,7 @@ export const CATS: Cat[] = [
   { id: "large", def: 12, hist: 12.5, risk: { 1: 25, 2: 14, 3: 6, 5: 4, 7: 0, 10: 0 } },
   { id: "flexi", def: 12.5, hist: 14.5, est: true, risk: { 1: 27, 2: 15, 3: 8, 5: 5, 7: 0, 10: 0 } },
   { id: "mid", def: 13, hist: 17.5, risk: { 1: null, 2: 19, 3: 12, 5: 6, 7: 0, 10: 0 } },
-  { id: "small", def: 13, hist: 15.2, risk: { 1: null, 2: 25, 3: 22, 5: 8, 7: 4, 10: 0 } },
+  { id: "small", def: 13, hist: 18.2, risk: { 1: null, 2: 25, 3: 22, 5: 8, 7: 4, 10: 0 } },
 ];
 export const catOf = (S: PlanState) => CATS.find((c) => c.id === S.cat) ?? CATS[0];
 

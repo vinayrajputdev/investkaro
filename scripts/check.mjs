@@ -179,7 +179,8 @@ ok("footer has EN + HI disclaimer", body.includes("subject to market risks") && 
 for (const l of ["en", "hi", "en/calculators/mutual-fund-planner", "hi/calculators/mutual-fund-planner", "en/calculators/mf-vs-traditional", "hi/calculators/mf-vs-traditional", "en/calculators/mutual-fund-planner/results", "hi/calculators/mf-vs-traditional/results", "en/contact", "hi/contact", "en/about", "hi/about", "en/services/mutual-funds", "hi/services/mutual-funds", "hi/services/insurance", "hi/services/portfolio-review"]) {
   await page.goto(`${base}/${l}`, { waitUntil: "load" });
   await page.waitForTimeout(900);
-  const text = await page.locator("body").innerText();
+  // Video titles come from the client's YouTube channel as written, so the social feed is skipped.
+  const text = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll("#social, script, style, noscript").forEach((n) => n.remove()); return c.innerText ?? c.textContent; });
   ok(`no em/en dashes on /${l}`, !/[—–]/.test(text));
 }
 
